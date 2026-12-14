@@ -263,7 +263,9 @@ class FlowTest {
         device.pressBack(); waitFor("savedGrid"); waitText("Your activity")
         clickText("Your activity"); waitText("Interactions"); SystemClock.sleep(700); shot("24_activity")
         device.pressBack(); waitFor("savedGrid")
-        compose.onAllNodes(hasContentDescription("Settings")).onFirst().performClick(); waitText("Your name in chats"); SystemClock.sleep(700); shot("25_settings")
+        SystemClock.sleep(1000); compose.waitForIdle()
+        repeat(2) { if (compose.onAllNodes(hasText("Your name in chats")).fetchSemanticsNodes().isEmpty()) { compose.onAllNodes(hasContentDescription("Settings")).onFirst().performClick(); SystemClock.sleep(1500) } }
+        waitText("Your name in chats"); SystemClock.sleep(700); shot("25_settings")
         device.pressBack(); waitFor("savedGrid")
         // Collections and stories sections of the profile
         compose.onNode(hasTestTag("section_Collections")).performClick(); SystemClock.sleep(900); shot("26_collections")

@@ -46,14 +46,15 @@ android {
         }
     }
 
-    // Same code as release but signed with the debug key and not shrunk, so the device tests measure
-    // real (non-debuggable) speed.
+    // Release code (R8 on) signed with the debug key, so device tests run against what you install.
     buildTypes {
         create("benchmark") {
-            initWith(getByName("debug"))
+            initWith(getByName("release"))
             isDebuggable = false
             signingConfig = signingConfigs.getByName("debug")
-            matchingFallbacks += listOf("debug")
+            matchingFallbacks += listOf("release")
+            // Same R8 shrinking/optimisation as release; names kept so the device test can reach the app's classes.
+            proguardFiles("benchmark-rules.pro")
         }
     }
     testBuildType = "benchmark"
