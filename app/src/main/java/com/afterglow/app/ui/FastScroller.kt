@@ -93,7 +93,7 @@ private fun Scrubber(
     var target by remember { mutableIntStateOf(-1) }
     var visibleHold by remember { mutableStateOf(false) }
     LaunchedEffect(scrolling, dragging) {
-        if (scrolling || dragging) visibleHold = true else { delay(1400); visibleHold = false }
+        if (scrolling || dragging) visibleHold = true else { delay(2500); visibleHold = false }
     }
     val alpha by animateFloatAsState(if (visibleHold || dragging) 1f else 0f, tween(if (visibleHold) 120 else 350), label = "fs")
     LaunchedEffect(target) { if (target >= 0) scrollTo(target) }
@@ -120,7 +120,7 @@ private fun Scrubber(
         val y = (fraction * trackPx).roundToInt()
         // Touch strip: only active while the scroller is showing, so it never steals ordinary scrolls.
         Box(
-            Modifier.align(Alignment.TopEnd).fillMaxHeight().width(36.dp)
+            Modifier.align(Alignment.TopEnd).fillMaxHeight().width(40.dp)
                 .then(
                     if (alpha > 0.5f) Modifier.pointerInput(total, reverse, trackPx) {
                         awaitEachGesture {

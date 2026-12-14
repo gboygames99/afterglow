@@ -206,7 +206,7 @@ fun ProfileTab(vm: AppViewModel, lib: Library) {
     ScrollToTopOnReselect(vm, Tab.Profile, list)
     val headerItems: LazyListScope.() -> Unit = {
         item(key = "bar") {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().height(56.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(p.username ?: lib.me ?: "You", style = Ag.title, color = Ag.text, modifier = Modifier.weight(1f), maxLines = 1)
                 IconBtn(Icons.Outlined.Menu, "Settings") { vm.push(Route.Settings) }
             }
@@ -249,8 +249,8 @@ fun ProfileTab(vm: AppViewModel, lib: Library) {
         }
     }
     when (section) {
-        0 -> SavedBrowser(vm, lib, lib.saved, "Saved", list, showCollections = true, modifier = Modifier.fillMaxSize(), headerCount = 3, header = headerItems)
-        1 -> LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
+        0 -> SavedBrowser(vm, lib, lib.saved, "Saved", list, showCollections = true, modifier = Modifier.fillMaxSize().statusBarsPadding(), headerCount = 3, header = headerItems)
+        1 -> LazyColumn(state = list, modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             headerItems()
             if (lib.export.collections.isEmpty()) item { Empty("No collections", "Collections you made on Instagram appear here.") }
             items(lib.export.collections.chunked(2)) { row ->
@@ -278,7 +278,7 @@ fun ProfileTab(vm: AppViewModel, lib: Library) {
             }
             item { Spacer(Modifier.height(24.dp)) }
         }
-        else -> LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
+        else -> LazyColumn(state = list, modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             headerItems()
             val stories = lib.export.stories
             if (stories.isEmpty()) item { Empty("No stories", "Stories you posted appear here.") }

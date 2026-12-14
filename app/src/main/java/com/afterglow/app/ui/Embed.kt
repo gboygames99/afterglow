@@ -82,7 +82,7 @@ fun Embed(post: PostRef, modifier: Modifier = Modifier, onNavigate: (String) -> 
         val w by animateDpAsState(targetW, tween(260, easing = Ag.emphasized), label = "w")
         val h by animateDpAsState(targetW * ratio, tween(260, easing = Ag.emphasized), label = "h")
         val alpha by animateFloatAsState(if (session.ready) 1f else 0f, tween(280), label = "fade")
-        Box(Modifier.size(w, h).clip(RoundedCornerShape(14.dp)).testTag("embed")) {
+        Box(Modifier.size(w, h).clip(RoundedCornerShape(14.dp)).testTag(if (session.ready) "embedReady" else "embed")) {
             if (!session.failed) {
                 AndroidView(
                     factory = { c -> FrameLayout(c).apply { (lease.view.parent as? android.view.ViewGroup)?.removeView(lease.view); addView(lease.view) } },

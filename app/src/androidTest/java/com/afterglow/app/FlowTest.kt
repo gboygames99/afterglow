@@ -67,13 +67,21 @@ class FlowTest {
 
     // Per-frame durations straight from the app window (FrameMetrics), in milliseconds.
     private val frames = java.util.Collections.synchronizedList(ArrayList<Double>())
+    /** UI-thread share of each frame (input + animation + layout + draw + sync): what our code controls. */
+    private val uiFrames = java.util.Collections.synchronizedList(ArrayList<Double>())
     private var scenarioRef: ActivityScenario<MainActivity>? = null
     private val frameListener = android.view.Window.OnFrameMetricsAvailableListener { _, m, _ ->
-        if (m.getMetric(android.view.FrameMetrics.FIRST_DRAW_FRAME) == 0L) frames += m.getMetric(android.view.FrameMetrics.TOTAL_DURATION) / 1_000_000.0
+        if (m.getMetric(android.view.FrameMetrics.FIRST_DRAW_FRAME) == 0L) {
+            frames += m.getMetric(android.view.FrameMetrics.TOTAL_DURATION) / 1_000_000.0
+            val ui = listOf(android.view.FrameMetrics.INPUT_HANDLING_DURATION, android.view.FrameMetrics.ANIMATION_DURATION,
+                android.view.FrameMetrics.LAYOUT_MEASURE_DURATION, android.view.FrameMetrics.DRAW_DURATION, android.view.FrameMetrics.SYNC_DURATION)
+                .sumOf { m.getMetric(it) }
+            uiFrames += ui / 1_000_000.0
+        }
     }
     private val frameThread = android.os.HandlerThread("frames").apply { start() }
 
-    private fun gfxReset() { dismissSystemDialogs(); frames.clear() }
+    private fun gfxReset() { dismissSystemDialogs(); frames.clear(); uiFrames.clear() }
 
     /** Frame stats since the last reset: count, share over 16.7 ms / 33 ms, and percentiles. */
     private fun gfx(label: String) {
@@ -82,7 +90,10 @@ class FlowTest {
         fun pct(p: Double) = if (f.isEmpty()) 0.0 else f[((f.size - 1) * p).toInt()]
         val over16 = f.count { it > 16.7 } * 100.0 / f.size.coerceAtLeast(1)
         val over33 = f.count { it > 33.4 } * 100.0 / f.size.coerceAtLeast(1)
-        note("$label: frames=${f.size} >16ms=${"%.1f".format(over16)}% >33ms=${"%.1f".format(over33)}% p50=${"%.1f".format(pct(0.5))} p90=${"%.1f".format(pct(0.9))} p99=${"%.1f".format(pct(0.99))} max=${"%.0f".format(f.lastOrNull() ?: 0.0)}")
+        note("$label: frames=${f.size} total(p50=${"%.1f".format(pct(0.5))} p90=${"%.1f".format(pct(0.9))} p99=${"%.1f".format(pct(0.99))}) >16ms=${"%.0f".format(over16)}%")
+        val u = synchronized(uiFrames) { uiFrames.sorted() }
+        fun upct(p: Double) = if (u.isEmpty()) 0.0 else u[((u.size - 1) * p).toInt()]
+        note("   ui-thread: p50=${"%.1f".format(upct(0.5))} p90=${"%.1f".format(upct(0.9))} p99=${"%.1f".format(upct(0.99))} max=${"%.1f".format(u.lastOrNull() ?: 0.0)} over16=${"%.0f".format(u.count { it > 16.7 } * 100.0 / u.size.coerceAtLeast(1))}%")
     }
 
     /** The emulator's launcher sometimes shows "isn't responding"; it would swallow every touch. */
@@ -103,7 +114,9 @@ class FlowTest {
 
     /** Drags along the right edge (the fast scroller) from [fromY] to [toY] fractions; screenshot before lifting. */
     private fun scrub(fromY: Float, toY: Float, name: String) {
-        dismissSystemDialogs()
+        // Make the scroller appear (it shows while the list moves), then grab it straight away.
+        device.swipe(w / 2, (h * 0.6).toInt(), w / 2, (h * 0.5).toInt(), 4)
+        SystemClock.sleep(150)
         val x = (w - 12).toFloat()
         val t0 = SystemClock.uptimeMillis()
         fun ev(action: Int, y: Float, t: Long) {
@@ -145,7 +158,15 @@ class FlowTest {
         val zip = SyntheticExport.build(File(ctx.cacheDir, "synthetic.zip"))
         note("zip_build_ms=${SystemClock.elapsedRealtime() - t0} size_kb=${zip.length() / 1024}")
         val t1 = SystemClock.elapsedRealtime()
-        Importer(ctx, app.store).run(Uri.fromFile(zip)) { _, _ -> }
+        var lastPhase = ""; var phaseAt = SystemClock.elapsedRealtime()
+        Importer(ctx, app.store).run(Uri.fromFile(zip)) { status, _ ->
+            val phase = status.substringBefore(" of ").replace(Regex("\\d+$"), "").trim()
+            if (phase != lastPhase) {
+                val now = SystemClock.elapsedRealtime()
+                if (lastPhase.isNotEmpty()) note("   import phase '$lastPhase' ${now - phaseAt}ms")
+                lastPhase = phase; phaseAt = now
+            }
+        }
         note("import_ms=${SystemClock.elapsedRealtime() - t1}")
         zip.delete()
 
@@ -165,7 +186,6 @@ class FlowTest {
         // ---- Profile / saved grid: flings, then one drag on the fast scroller
         tab("Profile"); shot("03_profile")
         gfxReset(); flingUp(12, steps = 6); gfx("saved_grid_fling"); shot("04_saved_grid")
-        flingUp(1)
         scrub(0.2f, 0.78f, "05_fast_scroll_drag")
         shot("06_after_fast_scroll")
         val reachedDeep = compose.onAllNodes(hasTestTag("post_300")).fetchSemanticsNodes().isNotEmpty() ||
@@ -176,9 +196,20 @@ class FlowTest {
         SystemClock.sleep(900); shot("07_reselect_top")
 
         // ---- Open a saved post in the viewer, swipe through
+        val tv = SystemClock.elapsedRealtime()
         compose.onNode(hasTestTag("post_4")).performClick()
-        waitFor("viewer"); SystemClock.sleep(1500); shot("08_viewer")
-        gfxReset(); flingUp(6, steps = 10); SystemClock.sleep(800); gfx("viewer_swipes"); shot("09_viewer_after_swipes")
+        waitFor("viewer")
+        val readyFirst = runCatching { waitFor("embedReady", 20_000); SystemClock.elapsedRealtime() - tv }.getOrElse { -1L }
+        note("first_embed_ready_ms=$readyFirst (includes first WebView start)")
+        shot("08_viewer")
+        gfxReset()
+        repeat(5) {
+            flingUp(1, steps = 10)
+            val ts = SystemClock.elapsedRealtime()
+            val ok = runCatching { compose.waitUntil(8000) { compose.onAllNodes(hasTestTag("embedReady")).fetchSemanticsNodes().size >= 1 } }.isSuccess
+            note("   swipe ${it + 1}: embed visible after ${SystemClock.elapsedRealtime() - ts}ms ok=$ok")
+        }
+        SystemClock.sleep(800); gfx("viewer_swipes"); shot("09_viewer_after_swipes")
         device.pressBack(); SystemClock.sleep(700); shot("10_back_to_grid")
 
         // ---- Messages
@@ -189,11 +220,11 @@ class FlowTest {
         waitFor("thread"); note("open_big_thread_ms=${SystemClock.elapsedRealtime() - t3}")
         SystemClock.sleep(600); shot("12_thread")
         gfxReset(); flingDown(15, steps = 6); gfx("thread_fling_4000_msgs"); shot("13_thread_scrolled")
-        flingDown(1)
         scrub(0.5f, 0.12f, "14_thread_fast_scroll_drag")
         shot("15_thread_after_scrub")
         compose.onNode(hasContentDescription("Chat details")).performClick(); SystemClock.sleep(900); shot("16_chat_info")
-        device.pressBack(); SystemClock.sleep(500)
+        device.pressBack(); SystemClock.sleep(700)
+        note("still_in_thread_after_sheet=${compose.onAllNodes(hasTestTag("thread")).fetchSemanticsNodes().isNotEmpty()}")
         // Photo bubble -> viewer
         if (compose.onAllNodes(hasTestTag("jumpLatest")).fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasTestTag("jumpLatest")).performClick()
         SystemClock.sleep(1200)
@@ -220,7 +251,7 @@ class FlowTest {
         compose.onNode(hasTestTag("search")).performClick()
         device.executeShellCommand("input text aloo"); SystemClock.sleep(1200); shot("22_search_results")
         device.pressBack(); SystemClock.sleep(300)
-        tab("Profile")
+        tab("Profile"); tab("Profile"); SystemClock.sleep(1200)
         compose.onAllNodes(hasText("Saved music")).onFirst().performClick(); SystemClock.sleep(800); shot("23_music")
         device.pressBack(); SystemClock.sleep(500)
         compose.onAllNodes(hasText("Your activity")).onFirst().performClick(); SystemClock.sleep(800); shot("24_activity")

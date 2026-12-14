@@ -144,9 +144,9 @@ private fun HomeTab(vm: AppViewModel, lib: Library) {
     ScrollToTopOnReselect(vm, Tab.Home, list)
     val memories = remember(lib) { lib.onThisDay() }
     val profilePhoto = lib.export.profile.photo?.path?.let { lib.media[it]?.vault }
-    LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("home"), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(state = list, modifier = Modifier.fillMaxSize().statusBarsPadding().testTag("home"), contentPadding = PaddingValues(bottom = 24.dp)) {
         item(key = "bar") {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().height(58.dp).padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(58.dp).padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Wordmark(27)
                 Spacer(Modifier.weight(1f))
                 IconBtn(Icons.Outlined.FavoriteBorder, "Your activity") { vm.push(Route.Activity) }

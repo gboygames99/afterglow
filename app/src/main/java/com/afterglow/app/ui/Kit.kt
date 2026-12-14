@@ -83,7 +83,8 @@ fun Modifier.pressable(
     val pressed by source.collectIsPressedAsState()
     val s by animateFloatAsState(if (pressed) scaleDown else 1f, spring(dampingRatio = 0.7f, stiffness = 900f), label = "press")
     val haptic = LocalHapticFeedback.current
-    this.graphicsLayer { scaleX = s; scaleY = s }
+    // A layer only while the press animation runs; long grids of cards stay cheap to draw.
+    this.then(if (s != 1f) Modifier.graphicsLayer { scaleX = s; scaleY = s } else Modifier)
         .combinedClickable(
             interactionSource = source, indication = null, role = role,
             onLongClick = onLongClick?.let { { haptic.performHapticFeedback(HapticFeedbackType.LongPress); it() } },
@@ -202,7 +203,7 @@ fun PostCard(p: PostRef, modifier: Modifier = Modifier, aspect: Float = 0.8f, on
         // Large monogram as texture.
         Text(
             initials(owner).take(1), color = Color.White.copy(alpha = 0.07f), fontFamily = Ag.font, fontWeight = FontWeight.Bold,
-            fontSize = 120.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 2.dp),
+            fontSize = 72.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp),
             maxLines = 1,
         )
         Column(Modifier.fillMaxSize().padding(9.dp)) {
