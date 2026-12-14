@@ -25,11 +25,16 @@ import com.afterglow.core.Story
 import com.afterglow.core.Track
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
+/** A media file in the vault, with its pixel size (0 when unknown). */
+data class MediaInfo(val vault: String, val kind: MediaKind, val w: Int, val h: Int) {
+    val aspect: Float get() = if (w > 0 && h > 0) w.toFloat() / h else 0f
+}
+
 /** SQLCipher database (AES-256, raw 256-bit key) holding everything read from the export. */
 class Db private constructor(private val db: SupportSQLiteDatabase) {
 
     companion object {
-        private const val VERSION = 1
+        private const val VERSION = 2
         @Volatile private var loaded = false
 
         fun open(context: Context, key: ByteArray): Db {
@@ -40,7 +45,13 @@ class Db private constructor(private val db: SupportSQLiteDatabase) {
                 .name("afterglow.db")
                 .callback(object : SupportSQLiteOpenHelper.Callback(VERSION) {
                     override fun onCreate(db: SupportSQLiteDatabase) = SCHEMA.forEach { db.execSQL(it) }
-                    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                        // v2: pixel size of each media file, so screens can reserve space before decoding (no jumps).
+                        if (oldVersion < 2) {
+                            db.execSQL("ALTER TABLE media ADD COLUMN w INTEGER DEFAULT 0")
+                            db.execSQL("ALTER TABLE media ADD COLUMN h INTEGER DEFAULT 0")
+                        }
+                    }
                 })
                 .build()
             return Db(SupportOpenHelperFactory("x'$hex'".toByteArray()).create(config).writableDatabase)
@@ -63,7 +74,7 @@ class Db private constructor(private val db: SupportSQLiteDatabase) {
             "CREATE TABLE people(list_idx INTEGER, list_title TEXT, list_file TEXT, idx INTEGER, username TEXT, name TEXT, url TEXT, time_ms INTEGER)",
             "CREATE TABLE searches(idx INTEGER, term TEXT, time_ms INTEGER)",
             "CREATE TABLE comments(idx INTEGER, text TEXT, owner TEXT, media_kind TEXT, media_path TEXT, time_ms INTEGER, date_text TEXT)",
-            "CREATE TABLE media(path TEXT PRIMARY KEY, vault TEXT, kind TEXT)",
+            "CREATE TABLE media(path TEXT PRIMARY KEY, vault TEXT, kind TEXT, w INTEGER DEFAULT 0, h INTEGER DEFAULT 0)",
         )
     }
 
@@ -89,11 +100,19 @@ class Db private constructor(private val db: SupportSQLiteDatabase) {
 
     fun clearAll() = tx { TABLES.forEach { db.execSQL("DELETE FROM $it") } }
 
-    fun putMedia(path: String, vault: String, kind: MediaKind) {
-        db.insert("media", CONFLICT_REPLACE, ContentValues().apply { put("path", path); put("vault", vault); put("kind", kind.name) })
+    fun putMedia(path: String, vault: String, kind: MediaKind, w: Int = 0, h: Int = 0) {
+        db.insert("media", CONFLICT_REPLACE, ContentValues().apply {
+            put("path", path); put("vault", vault); put("kind", kind.name); put("w", w); put("h", h)
+        })
     }
 
-    fun mediaMap(): Map<String, String> = query("SELECT path, vault FROM media") { it.str(0) to it.str(1) }.toMap()
+    fun setMediaSize(path: String, w: Int, h: Int) {
+        db.update("media", CONFLICT_REPLACE, ContentValues().apply { put("w", w); put("h", h) }, "path=?", arrayOf(path))
+    }
+
+    fun mediaMap(): Map<String, MediaInfo> = query("SELECT path, vault, kind, w, h FROM media") {
+        it.str(0) to MediaInfo(it.str(1), runCatching { MediaKind.valueOf(it.str(2)) }.getOrDefault(MediaKind.OTHER), it.getInt(3), it.getInt(4))
+    }.toMap()
 
     private fun encMedia(m: List<MediaRef>) = m.joinToString("\n") { "${it.kind.name}|${it.path}" }
     private fun decMedia(s: String) = lines(s).mapNotNull { l ->

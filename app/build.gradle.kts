@@ -20,6 +20,7 @@ android {
         targetSdk = 36
         versionCode = ciVersionCode
         versionName = "1.0.$ciVersionCode"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -91,10 +92,20 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.webkit)
+    implementation(libs.coil.compose)
+    implementation(libs.androidx.splashscreen)
 
     implementation(libs.sqlcipher)
     implementation(libs.androidx.sqlite)
     implementation(libs.coroutines.android)
 
     testImplementation(libs.junit)
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.uiautomator)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

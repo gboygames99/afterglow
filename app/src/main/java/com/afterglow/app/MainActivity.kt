@@ -6,6 +6,9 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.afterglow.app.ui.UiState
+import com.afterglow.app.web.WebPool
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.mutableStateOf
@@ -22,8 +25,12 @@ class MainActivity : FragmentActivity() {
     private var lockError = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Keep the launch screen until the library is loaded, so the first frame is the real app, not a blank one.
+        installSplashScreen().setKeepOnScreenCondition { vm.state.value is UiState.Loading }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Load the WebView engine while idle, so the first post opens fast.
+        WebPool.warmUp(this)
         applySecureFlag()
         val store = (application as AfterglowApp).store
         if (savedInstanceState == null) locked.value = store.prefs.appLock && AppLock.canUse(this)
@@ -82,6 +89,6 @@ class MainActivity : FragmentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         // Plain copies made for the video/voice player live only in private cache; drop them when leaving.
-        if (isFinishing) (application as AfterglowApp).store.vault.clearPlayCache()
+        if (isFinishing) { (application as AfterglowApp).store.vault.clearPlayCache(); WebPool.clear() }
     }
 }

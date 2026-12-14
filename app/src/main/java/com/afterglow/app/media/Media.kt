@@ -1,102 +1,103 @@
 package com.afterglow.app.media
 
 import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
-import android.util.LruCache
 import android.widget.VideoView
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import coil3.ImageLoader
+import coil3.asImage
+import coil3.decode.DataSource
+import coil3.decode.ImageSource
+import coil3.fetch.FetchResult
+import coil3.fetch.Fetcher
+import coil3.fetch.ImageFetchResult
+import coil3.fetch.SourceFetchResult
+import coil3.key.Keyer
+import coil3.request.Options
 import com.afterglow.app.data.MediaVault
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okio.Buffer
 import java.io.File
-import java.nio.ByteBuffer
 
-/** Decrypts and decodes vault images (JPEG, PNG, WebP, HEIC…) at screen size, with a small memory cache. */
-object Images {
-    private val cache = object : LruCache<String, Bitmap>(48 * 1024 * 1024) {
-        override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
+/** Coil model for a vault photo. Decrypted in memory only; never written to Coil's disk cache. */
+data class VaultImage(val name: String)
+
+/** Coil model for the first frame of a vault video. */
+data class VaultFrame(val name: String, val ext: String)
+
+class VaultFetcher(private val data: VaultImage, private val options: Options, private val vault: MediaVault) : Fetcher {
+    override suspend fun fetch(): FetchResult {
+        val bytes = withContext(Dispatchers.IO) { vault.read(data.name) } ?: error("missing vault file")
+        return SourceFetchResult(ImageSource(Buffer().write(bytes), options.fileSystem), null, DataSource.DISK)
     }
-
-    fun clear() = cache.evictAll()
-
-    suspend fun load(vault: MediaVault, vaultName: String, maxPx: Int): Bitmap? = withContext(Dispatchers.IO) {
-        val key = "$vaultName@$maxPx"
-        cache.get(key)?.let { return@withContext it }
-        val bytes = vault.read(vaultName) ?: return@withContext null
-        val bmp = runCatching {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { decoder, info, _ ->
-                val w = info.size.width; val h = info.size.height
-                val scale = maxPx.toFloat() / maxOf(w, h)
-                if (scale < 1f) decoder.setTargetSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
-                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            }
-        }.getOrNull() ?: return@withContext null
-        cache.put(key, bmp)
-        bmp
+    class Factory(private val vault: MediaVault) : Fetcher.Factory<VaultImage> {
+        override fun create(data: VaultImage, options: Options, imageLoader: ImageLoader): Fetcher = VaultFetcher(data, options, vault)
     }
+}
 
-    suspend fun videoFrame(vault: MediaVault, vaultName: String, ext: String, maxPx: Int): Bitmap? = withContext(Dispatchers.IO) {
-        val key = "$vaultName#frame@$maxPx"
-        cache.get(key)?.let { return@withContext it }
-        val f = vault.playable(vaultName, ext) ?: return@withContext null
+class FrameFetcher(private val data: VaultFrame, private val vault: MediaVault) : Fetcher {
+    override suspend fun fetch(): FetchResult = withContext(Dispatchers.IO) {
+        val f = vault.playable(data.name, data.ext) ?: error("missing vault file")
         val r = MediaMetadataRetriever()
         try {
             r.setDataSource(f.absolutePath)
-            val frame = r.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, maxPx, maxPx) ?: return@withContext null
-            cache.put(key, frame); frame
-        } catch (e: Exception) { null } finally { runCatching { r.release() } }
+            val frame: Bitmap = r.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 720, 1280) ?: error("no frame")
+            ImageFetchResult(frame.asImage(), true, DataSource.DISK)
+        } finally { runCatching { r.release() } }
+    }
+    class Factory(private val vault: MediaVault) : Fetcher.Factory<VaultFrame> {
+        override fun create(data: VaultFrame, options: Options, imageLoader: ImageLoader): Fetcher = FrameFetcher(data, vault)
     }
 }
 
-@Composable
-fun rememberVaultImage(vault: MediaVault, vaultName: String?, maxPx: Int = 1440, videoExt: String? = null): ImageBitmap? {
-    val state by produceState<ImageBitmap?>(null, vaultName, maxPx) {
-        value = if (vaultName == null) null
-        else if (videoExt != null) Images.videoFrame(vault, vaultName, videoExt, maxPx)?.asImageBitmap()
-        else Images.load(vault, vaultName, maxPx)?.asImageBitmap()
-    }
-    return state
-}
+class VaultImageKeyer : Keyer<VaultImage> { override fun key(data: VaultImage, options: Options) = "v:${data.name}" }
+class VaultFrameKeyer : Keyer<VaultFrame> { override fun key(data: VaultFrame, options: Options) = "f:${data.name}" }
 
-/** Plays a decrypted cache copy of a vault video. Tap toggles pause. */
+/** Plays a decrypted private-cache copy of a vault video; fades in once the first frame renders. */
 @Composable
 fun VaultVideo(
     vault: MediaVault,
@@ -105,20 +106,29 @@ fun VaultVideo(
     modifier: Modifier = Modifier,
     loop: Boolean = true,
     paused: Boolean = false,
-    onDuration: (Int) -> Unit = {},
     onProgress: (Float) -> Unit = {},
     onEnd: () -> Unit = {},
 ) {
     val file by produceState<File?>(null, vaultName) { value = withContext(Dispatchers.IO) { vault.playable(vaultName, ext) } }
     var view by remember { mutableStateOf<VideoView?>(null) }
+    var ready by remember(vaultName) { mutableStateOf(false) }
+    val alpha by animateFloatAsState(if (ready) 1f else 0f, label = "video")
     val f = file
-    Box(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
-        if (f != null) androidx.compose.runtime.key(f.absolutePath) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        if (f != null) key(f.absolutePath) {
             AndroidView(
+                modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
                 factory = { ctx ->
                     VideoView(ctx).apply {
                         setVideoPath(f.absolutePath)
-                        setOnPreparedListener { mp -> mp.isLooping = loop; onDuration(mp.duration); if (!paused) start() }
+                        setOnPreparedListener { mp ->
+                            mp.isLooping = loop
+                            mp.setOnInfoListener { _, what, _ ->
+                                if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) ready = true
+                                false
+                            }
+                            if (!paused) start()
+                        }
                         setOnCompletionListener { onEnd() }
                         setOnErrorListener { _, _, _ -> onEnd(); true }
                         view = this
@@ -136,58 +146,57 @@ fun VaultVideo(
         while (true) {
             val v = view
             if (v != null && v.duration > 0) onProgress(v.currentPosition.toFloat() / v.duration)
-            delay(100)
+            delay(50)
         }
     }
 }
 
-/** Voice note / audio player pill. */
+/** Voice note player: play/pause, a waveform-style progress bar and the time. */
 @Composable
 fun VaultAudio(vault: MediaVault, vaultName: String, ext: String, tint: Color, modifier: Modifier = Modifier) {
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
     var playing by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
-    var durationMs by remember { mutableStateOf(0) }
-    DisposableEffect(vaultName) {
-        onDispose { player?.release(); player = null }
-    }
+    var durationMs by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    DisposableEffect(vaultName) { onDispose { player?.release(); player = null } }
     LaunchedEffect(playing) {
         while (playing) {
             player?.let { p -> if (p.duration > 0) progress = p.currentPosition.toFloat() / p.duration }
-            delay(80)
+            delay(40)
         }
     }
-    val start: suspend () -> Unit = {
-        val p = player ?: withContext(Dispatchers.IO) {
-            val f = vault.playable(vaultName, ext) ?: return@withContext null
-            MediaPlayer().apply { setDataSource(f.absolutePath); prepare() }
-        }
-        if (p != null) {
-            player = p
-            durationMs = p.duration
-            p.setOnCompletionListener { playing = false; progress = 0f }
-            p.start(); playing = true
-        }
+    // Decorative bars with stable heights per note (the real waveform isn't in the export).
+    val bars = remember(vaultName) {
+        val r = java.util.Random(vaultName.hashCode().toLong())
+        List(28) { 0.3f + 0.7f * r.nextFloat() }
     }
-    var request by remember { mutableStateOf(0) }
-    LaunchedEffect(request) { if (request > 0) start() }
-    Row(
-        modifier.clip(RoundedCornerShape(22.dp)).padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+    Row(modifier.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
-            Modifier.size(32.dp).clip(CircleShape).background(tint.copy(alpha = 0.18f))
-                .clickable {
-                    if (playing) { player?.pause(); playing = false } else request++
-                },
+            Modifier.size(34.dp).clip(CircleShape).background(tint.copy(alpha = 0.2f)).clickable {
+                if (playing) { player?.pause(); playing = false } else scope.launch {
+                    val p = player ?: withContext(Dispatchers.IO) {
+                        val f = vault.playable(vaultName, ext) ?: return@withContext null
+                        runCatching { MediaPlayer().apply { setDataSource(f.absolutePath); prepare() } }.getOrNull()
+                    }
+                    if (p != null) {
+                        player = p; durationMs = p.duration
+                        p.setOnCompletionListener { playing = false; progress = 0f }
+                        p.start(); playing = true
+                    }
+                }
+            },
             contentAlignment = Alignment.Center,
-        ) { Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = tint) }
-        LinearProgressIndicator(
-            progress = { progress }, modifier = Modifier.width(120.dp), color = tint,
-            trackColor = tint.copy(alpha = 0.25f), strokeCap = StrokeCap.Round,
-        )
-        Text(if (durationMs > 0) fmtDuration(durationMs) else "Voice", color = tint, fontSize = 12.sp)
+        ) { Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) "Pause" else "Play", tint = tint) }
+        Box(Modifier.width(132.dp).height(26.dp).drawBehind {
+            val gap = 2.dp.toPx(); val w = (size.width - gap * (bars.size - 1)) / bars.size
+            bars.forEachIndexed { i, b ->
+                val h = size.height * b
+                val played = (i + 0.5f) / bars.size <= progress
+                drawRoundRect(if (played) tint else tint.copy(alpha = 0.38f), Offset(i * (w + gap), (size.height - h) / 2), Size(w, h), CornerRadius(w / 2))
+            }
+        })
+        Text(if (durationMs > 0) fmtDuration(if (playing) (durationMs * (1 - progress)).toInt() else durationMs) else "Voice", color = tint, fontSize = 12.sp)
     }
 }
 

@@ -1,0 +1,67 @@
+name: Device tests
+
+on:
+  push:
+    branches: [redesign, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests (export parsers)
+        run: ./gradlew --no-daemon :core:test
+
+      - name: Build app + test APKs
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run flow test on emulator (API 34)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb shell rm -rf /data/local/tmp/ag ; adb shell mkdir -p /data/local/tmp/ag
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb logcat -c
+            adb shell am instrument -w -r -e class com.afterglow.app.FlowTest com.afterglow.app.test/androidx.test.runner.AndroidJUnitRunner > instrument.txt 2>&1 ; true
+            mkdir -p ui-results ; adb pull /data/local/tmp/ag ui-results/ ; true
+            adb logcat -d > ui-results/logcat.txt ; true
+            cp instrument.txt ui-results/ ; true
+
+      - name: Summary
+        if: always()
+        run: |
+          cat ui-results/ag/report.txt 2>/dev/null || true
+          tail -40 instrument.txt 2>/dev/null || true
+          grep -E "FATAL EXCEPTION|AndroidRuntime: " ui-results/logcat.txt | head -40 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-results
+          path: ui-results

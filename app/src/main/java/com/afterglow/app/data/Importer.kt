@@ -84,8 +84,14 @@ class Importer(private val context: Context, private val store: Store) {
                     val raw = parser.index.raw(path) ?: return@forEachIndexed
                     val entry = z.getEntry(raw) ?: return@forEachIndexed
                     if (entry.size > MAX_MEDIA_BYTES) return@forEachIndexed
-                    val vaultName = z.getInputStream(entry).use { store.vault.put(it) }
-                    store.db.putMedia(path, vaultName, com.afterglow.core.PathIndex.kindOf(path))
+                    // Copy out once to read the pixel size, then encrypt; the plain temp copy is deleted at once.
+                    val kind = com.afterglow.core.PathIndex.kindOf(path)
+                    val tmp = File(work, "m.tmp")
+                    z.getInputStream(entry).use { inp -> tmp.outputStream().use { inp.copyTo(it, 64 * 1024) } }
+                    val (w, h) = MediaProbe.size(kind, tmp)
+                    val vaultName = tmp.inputStream().use { store.vault.put(it) }
+                    tmp.delete()
+                    store.db.putMedia(path, vaultName, kind, w, h)
                     progress("Encrypting media ${i + 1} of ${media.size}", 0.4f + 0.58f * (i + 1) / media.size.coerceAtLeast(1))
                 }
                 store.db.setMeta("source_name", name)
