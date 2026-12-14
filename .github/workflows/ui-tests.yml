@@ -55,7 +55,7 @@ jobs:
             sleep 20 ; adb shell input keyevent KEYCODE_HOME ; sleep 5 ; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS ; true
             adb shell am instrument -w -r -e class com.afterglow.app.FlowTest com.afterglow.app.test/androidx.test.runner.AndroidJUnitRunner > instrument.txt 2>&1 ; true
             mkdir -p ui-results ; adb pull /sdcard/Android/data/com.afterglow.app/files/ag ui-results/ ; true
-            adb logcat -d > ui-results/logcat.txt ; true
+            adb logcat -d > ui-results/logcat.txt ; adb logcat -d -b crash > ui-results/crash-buffer.txt ; true
             cp instrument.txt ui-results/ ; true
             bash tools/smoke.sh ; true
 
@@ -71,7 +71,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out && cp -r ui-results/. /tmp/out/ 2>/dev/null || true
-          grep -E "AfterglowPerf|FATAL EXCEPTION|AndroidRuntime: E|E AndroidRuntime|ANR in" ui-results/logcat.txt > /tmp/out/logcat-key.txt 2>/dev/null || true
+          grep -E "AfterglowPerf|FATAL|AndroidRuntime|ANR in|Fatal signal|lowmemorykiller|Kill|died|crash|Caused by|at com.afterglow|beginning of crash" ui-results/logcat.txt | grep -v "uid 2000" | tail -300 > /tmp/out/logcat-key.txt 2>/dev/null || true
           rm -f /tmp/out/logcat.txt
           cd /tmp/out
           git init -q -b ui-results && git add -A
