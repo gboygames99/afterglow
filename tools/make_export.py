@@ -13,9 +13,16 @@ def post(url, cap, owner, date): return (f'<div class="{PAM}"><div class="_3-95 
     f'</tbody></table></div></div></div><div class="_3-94 _a6-o">{date}</div></div>')
 tmp = tempfile.mkdtemp()
 def jpg(w, h, a, b):
-    p = os.path.join(tmp, f"{w}x{h}{a}{b}.jpg".replace("#", ""))
-    subprocess.run(["convert", "-size", f"{w}x{h}", f"gradient:{a}-{b}", p], check=True)
-    return open(p, "rb").read()
+    """A vertical gradient as PNG bytes (pure Python, no image tools needed)."""
+    import struct, zlib
+    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]; cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    rows = bytearray()
+    for y in range(h):
+        t = y / max(1, h - 1)
+        px = bytes(int(ca[k] + (cb[k] - ca[k]) * t) for k in range(3))
+        rows += b"\x00" + px * w
+    def chunk(tag, data): return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(rows), 6)) + chunk(b"IEND", b"")
 out = sys.argv[1]
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     put = lambda p, data: z.writestr(ROOT + p, data)
@@ -24,10 +31,10 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         post(f"https://www.instagram.com/{'reel' if i % 3 == 1 else 'p'}/SmK{i}x/", caps[i % 5], f"acct.{i % 30}", d(now - datetime.timedelta(hours=40 * i))) for i in range(300))))
     put("your_instagram_activity/saved/saved_music.html", page("Saved music", "".join(
         f'<div class="{PAM}"><div class="_3-95 _a6-p"><div class="{PAM}"><div class="_a6-p"><table><tbody><tr><td class="_a6_q">Title</td><td class="_2piu _a6_r">Track {i}</td></tr><tr><td class="_a6_q">Artist</td><td class="_2piu _a6_r">Band {i % 7}</td></tr></tbody></table></div></div></div><div class="_3-94 _a6-o">{d(now - datetime.timedelta(days=i))}</div></div>' for i in range(40))))
-    put("media/stories/202611/s1.jpg", jpg(540, 960, "#4a6cf7", "#2b1a3d"))
-    put("media/stories/202611/s2.jpg", jpg(540, 960, "#f76c4a", "#3d1a2b"))
+    put("media/stories/202611/s1.png", jpg(540, 960, "#4a6cf7", "#2b1a3d"))
+    put("media/stories/202611/s2.png", jpg(540, 960, "#f76c4a", "#3d1a2b"))
     put("your_instagram_activity/media/stories.html", page("Stories", "".join(
-        f'<div class="{PAM}"><div class="_3-95 _a6-p"><a href="media/stories/202611/s{i}.jpg"><img src="media/stories/202611/s{i}.jpg" class="_a6_o _3-96"></a></div><div class="_3-94 _a6-o">{d(now - datetime.timedelta(days=10 - i))}</div></div>' for i in (1, 2))))
+        f'<div class="{PAM}"><div class="_3-95 _a6-p"><a href="media/stories/202611/s{i}.png"><img src="media/stories/202611/s{i}.png" class="_a6_o _3-96"></a></div><div class="_3-94 _a6-o">{d(now - datetime.timedelta(days=10 - i))}</div></div>' for i in (1, 2))))
     for t in range(12):
         name = ["Mira Kale", "Arjun Rao", "Lena Fox", "Omar Haddad"][t % 4] + (f" {t}" if t >= 4 else "")
         folder = name.lower().replace(" ", "") + f"_{500 + t}"
@@ -35,7 +42,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for k in range(600 if t == 0 else 30):
             sender = "Smoke Tester" if k % 3 else name
             if t == 0 and k % 120 == 5:
-                pth = f"your_instagram_activity/messages/inbox/{folder}/photos/p{k}.jpg"
+                pth = f"your_instagram_activity/messages/inbox/{folder}/photos/p{k}.png"
                 put(pth, jpg(360, 450, "#9d6bff", "#ff5f8a"))
                 inner = f'<div></div><div></div><div></div><div></div><div><div><a href="{pth}"><img src="{pth}" class="_a6_o _3-96"></a></div></div>'
             else:
