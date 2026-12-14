@@ -55,6 +55,7 @@ android {
             matchingFallbacks += listOf("release")
             // Same R8 shrinking/optimisation as release; names kept so the device test can reach the app's classes.
             proguardFiles("benchmark-rules.pro")
+            testProguardFiles("benchmark-test-rules.pro")
         }
     }
     testBuildType = "benchmark"
