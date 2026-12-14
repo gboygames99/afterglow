@@ -28,7 +28,7 @@ jobs:
         run: ./gradlew --no-daemon :core:test
 
       - name: Build app + test APKs
-        run: ./gradlew --no-daemon :app:assembleBenchmark :app:assembleBenchmarkAndroidTest
+        run: ./gradlew --no-daemon :app:assembleBenchmark :app:assembleBenchmarkAndroidTest :app:assembleSmoke && python3 tools/make_export.py /tmp/export.zip
 
       - name: Enable KVM
         run: |
@@ -57,11 +57,13 @@ jobs:
             mkdir -p ui-results ; adb pull /sdcard/Android/data/com.afterglow.app/files/ag ui-results/ ; true
             adb logcat -d > ui-results/logcat.txt ; true
             cp instrument.txt ui-results/ ; true
+            bash tools/smoke.sh ; true
 
       - name: Summary
         if: always()
         run: |
           cat ui-results/ag/report.txt 2>/dev/null || true
+          cat ui-results/smoke/result.txt ui-results/smoke/crashes.txt 2>/dev/null || true
           tail -40 instrument.txt 2>/dev/null || true
           grep -E "FATAL EXCEPTION|AndroidRuntime: " ui-results/logcat.txt | head -40 || true
 
