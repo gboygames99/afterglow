@@ -1,6 +1,5 @@
 package com.afterglow.app.ui
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -236,7 +235,7 @@ fun ThreadScreen(vm: AppViewModel, lib: Library, r: Route.Thread) {
             FastScroller(state, Modifier.align(Alignment.TopEnd), reverse = true, minItems = 60) { item ->
                 msgs.getOrNull(msgs.size - 1 - item)?.let { m -> m.timeMs?.let { Fmt.day(it) } ?: m.dateText.take(16) } ?: "Start"
             }
-            AnimatedVisibility(showJump, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), enter = fadeIn() + scaleIn(initialScale = 0.8f), exit = fadeOut() + scaleOut(targetScale = 0.8f)) {
+            androidx.compose.animation.AnimatedVisibility(showJump, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), enter = fadeIn() + scaleIn(initialScale = 0.8f), exit = fadeOut() + scaleOut(targetScale = 0.8f)) {
                 Box(
                     Modifier.size(42.dp).shadow(8.dp, CircleShape).clip(CircleShape).background(Ag.s3)
                         .clickable { scope.launch { if (state.firstVisibleItemIndex > 40) state.scrollToItem(20); state.animateScrollToItem(0) } }.testTag("jumpLatest"),
