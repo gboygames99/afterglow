@@ -5,6 +5,9 @@ on:
     branches: [redesign, main]
   workflow_dispatch:
 
+permissions:
+  contents: write   # results are pushed to the ui-results branch for review
+
 concurrency:
   group: ui-${{ github.ref }}
   cancel-in-progress: true
@@ -44,12 +47,11 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            adb shell rm -rf /data/local/tmp/ag ; adb shell mkdir -p /data/local/tmp/ag
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb logcat -c
             adb shell am instrument -w -r -e class com.afterglow.app.FlowTest com.afterglow.app.test/androidx.test.runner.AndroidJUnitRunner > instrument.txt 2>&1 ; true
-            mkdir -p ui-results ; adb pull /data/local/tmp/ag ui-results/ ; true
+            mkdir -p ui-results ; adb pull /sdcard/Android/data/com.afterglow.app/files/ag ui-results/ ; true
             adb logcat -d > ui-results/logcat.txt ; true
             cp instrument.txt ui-results/ ; true
 
@@ -60,8 +62,13 @@ jobs:
           tail -40 instrument.txt 2>/dev/null || true
           grep -E "FATAL EXCEPTION|AndroidRuntime: " ui-results/logcat.txt | head -40 || true
 
-      - uses: actions/upload-artifact@v4
+      - name: Publish results to the ui-results branch
         if: always()
-        with:
-          name: ui-results
-          path: ui-results
+        run: |
+          mkdir -p /tmp/out && cp -r ui-results/. /tmp/out/ 2>/dev/null || true
+          grep -E "AfterglowPerf|FATAL EXCEPTION|AndroidRuntime: E|E AndroidRuntime|ANR in" ui-results/logcat.txt > /tmp/out/logcat-key.txt 2>/dev/null || true
+          rm -f /tmp/out/logcat.txt
+          cd /tmp/out
+          git init -q -b ui-results && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "UI results ${GITHUB_SHA}" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ui-results

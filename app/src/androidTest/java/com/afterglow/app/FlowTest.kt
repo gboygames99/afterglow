@@ -46,10 +46,12 @@ class FlowTest {
         return ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().decodeToString() }
     }
 
+    /** Results go to the app's external files folder; CI pulls it with adb after the run. */
+    private val outDir: File by lazy { File(inst.targetContext.getExternalFilesDir(null), "ag").apply { deleteRecursively(); mkdirs() } }
+
     private fun writeOut(name: String, bytes: ByteArray) {
-        val fds = ui.executeShellCommandRw("sh -c 'cat > /data/local/tmp/ag/$name'")
-        ParcelFileDescriptor.AutoCloseOutputStream(fds[1]).use { it.write(bytes) }
-        ParcelFileDescriptor.AutoCloseInputStream(fds[0]).use { it.readBytes() }
+        File(outDir, name).writeBytes(bytes)
+        if (name != "report.txt") File(outDir, "report.txt").writeText(report.toString())
     }
 
     private fun shot(name: String) {
@@ -104,7 +106,7 @@ class FlowTest {
 
     @Test
     fun fullFlow() {
-        shell("mkdir -p /data/local/tmp/ag")
+        outDir.exists()
         val ctx = inst.targetContext
         val app = ctx.applicationContext as AfterglowApp
         app.store.deleteEverything()
