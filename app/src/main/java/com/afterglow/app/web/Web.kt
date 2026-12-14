@@ -106,6 +106,7 @@ class EmbedSession(val url: String, val kind: PostKind) {
  */
 object WebPool {
     private const val MAX_IDLE = 4
+    private const val SPARES = 2
     private val idle = LinkedHashMap<String, WebView>(8, 0.75f, true)
     private val spares = ArrayDeque<WebView>()
     private var appContext: Context? = null
@@ -118,8 +119,8 @@ object WebPool {
         Looper.myQueue().addIdleHandler {
             // Creating a WebView and loading a blank page starts the web engine and its renderer process,
             // which is most of the delay before the first post appears.
-            if (spares.isEmpty()) spares.addLast(create(context.applicationContext).apply { loadUrl("about:blank") })
-            false
+            if (spares.size < SPARES) spares.addLast(create(context.applicationContext).apply { loadUrl("about:blank") })
+            spares.size < SPARES // keep running on later idle moments until both spares exist
         }
     }
 
@@ -136,8 +137,11 @@ object WebPool {
             ?: create(context.applicationContext)
         (w.context as? MutableContextWrapper)?.baseContext = context
         load(w, url, kind)
-        // Keep one spare ready for the next page.
-        Looper.myQueue().addIdleHandler { if (spares.isEmpty()) appContext?.let { spares.addLast(create(it)) }; false }
+        // Refill spares when the app is idle (never mid-swipe), so the next page doesn't pay for a new WebView.
+        Looper.myQueue().addIdleHandler {
+            if (spares.size < SPARES) appContext?.let { spares.addLast(create(it).apply { loadUrl("about:blank") }) }
+            spares.size < SPARES
+        }
         return w
     }
 

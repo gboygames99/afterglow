@@ -256,7 +256,7 @@ class FlowTest {
         gfxReset(); flingUp(3, steps = 10); SystemClock.sleep(600); gfx("reels_swipes")
         tab("Search"); shot("21_search_explore")
         compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput("aloo")
-        waitText("Messages ·", 8000); SystemClock.sleep(600); shot("22_search_results")
+        waitText("Posts ·", 8000); SystemClock.sleep(600); shot("22_search_results")
         device.pressBack(); SystemClock.sleep(300)
         tab("Profile"); tab("Profile"); SystemClock.sleep(1200)
         waitText("Saved music"); clickText("Saved music"); waitText("Search songs"); SystemClock.sleep(700); shot("23_music")
