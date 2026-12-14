@@ -1,0 +1,50 @@
+INSTRUMENTATION_STATUS: class=com.afterglow.app.FlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.afterglow.app.FlowTest:
+INSTRUMENTATION_STATUS: test=fullFlow
+INSTRUMENTATION_STATUS_CODE: 1
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: class=com.afterglow.app.FlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at com.afterglow.app.FlowTest.waitText(FlowTest.kt:137)
+	at com.afterglow.app.FlowTest.waitText$default(FlowTest.kt:136)
+	at com.afterglow.app.FlowTest.fullFlow(FlowTest.kt:268)
+
+INSTRUMENTATION_STATUS: stream=
+Error in fullFlow(com.afterglow.app.FlowTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at com.afterglow.app.FlowTest.waitText(FlowTest.kt:137)
+	at com.afterglow.app.FlowTest.waitText$default(FlowTest.kt:136)
+	at com.afterglow.app.FlowTest.fullFlow(FlowTest.kt:268)
+
+INSTRUMENTATION_STATUS: test=fullFlow
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 164.577
+There was 1 failure:
+1) fullFlow(com.afterglow.app.FlowTest)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at com.afterglow.app.FlowTest.waitText(FlowTest.kt:137)
+	at com.afterglow.app.FlowTest.waitText$default(FlowTest.kt:136)
+	at com.afterglow.app.FlowTest.fullFlow(FlowTest.kt:268)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,45 @@
+zip_build_ms=466 size_kb=616
+   import phase 'Copying your export' 2ms
+   import phase 'Reading pages' 3ms
+   import phase 'Reading Header' 10ms
+   import phase 'Reading Profile' 3ms
+   import phase 'Reading Messages' 633ms
+   import phase 'Reading Saved posts' 120ms
+   import phase 'Reading Collections' 7ms
+   import phase 'Reading Saved music' 43ms
+   import phase 'Reading Liked posts' 0ms
+   import phase 'Reading Stories' 4ms
+   import phase 'Reading History' 105ms
+   import phase 'Reading Connections' 20ms
+   import phase 'Reading Searches' 1ms
+   import phase 'Reading Comments' 1ms
+   import phase 'Reading Profile photos' 1ms
+   import phase 'Reading Other media' 5ms
+   import phase 'Saving' 146ms
+   import phase 'Encrypting media' 465ms
+import_ms=1570
+launch_to_home_ms=4161
+home_scroll: frames=76 total(p50=234.2 p90=300.2 p99=639.4) >16ms=100%
+   ui-thread: p50=3.5 p90=18.2 p99=40.8 max=125.2 over16=14%
+saved_grid_fling: frames=87 total(p50=119.6 p90=200.3 p99=234.1) >16ms=100%
+   ui-thread: p50=19.6 p90=58.6 p99=87.9 max=92.6 over16=53%
+   scroller_grabbable=true
+fast_scroll_reached_deep_posts=true
+first_embed_ready_ms=2654 (includes first WebView start)
+   swipe 1: embed visible after 640ms ok=true
+   swipe 2: embed visible after 398ms ok=true
+   swipe 3: embed visible after 588ms ok=true
+   swipe 4: embed visible after 386ms ok=true
+   swipe 5: embed visible after 254ms ok=true
+viewer_swipes: frames=58 total(p50=133.5 p90=218.3 p99=318.3) >16ms=100%
+   ui-thread: p50=6.8 p90=23.9 p99=49.3 max=97.1 over16=22%
+inbox_scroll: frames=54 total(p50=71.5 p90=113.7 p99=138.2) >16ms=98%
+   ui-thread: p50=3.6 p90=17.8 p99=37.4 max=38.1 over16=13%
+open_big_thread_ms=1528
+thread_fling_4000_msgs: frames=114 total(p50=85.2 p90=150.2 p99=568.5) >16ms=100%
+   ui-thread: p50=7.9 p90=24.1 p99=42.5 max=57.0 over16=23%
+   scroller_grabbable=true
+still_in_thread_after_sheet=true
+photo_bubbles_visible=1
+reels_swipes: frames=32 total(p50=129.1 p90=207.4 p99=247.0) >16ms=100%
+   ui-thread: p50=3.9 p90=24.9 p99=57.5 max=88.7 over16=19%
