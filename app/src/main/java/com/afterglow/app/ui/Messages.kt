@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
@@ -274,7 +275,7 @@ private fun MessageRow(vm: AppViewModel, lib: Library, m: Message, mine: Boolean
                         var play by remember { mutableStateOf(false) }
                         Box(Modifier.padding(vertical = 2.dp).size(220.dp, 300.dp).clip(RoundedCornerShape(18.dp)).background(Ag.raised).clickable { play = !play }) {
                             VaultVideo(vm.store.vault, name, extOf(media.path), Modifier.fillMaxSize(), paused = !play)
-                            if (!play) Icon(androidx.compose.material.icons.Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(48.dp))
+                            if (!play) Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(48.dp))
                         }
                     }
                 }
