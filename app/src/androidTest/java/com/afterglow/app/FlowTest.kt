@@ -9,6 +9,11 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
@@ -112,26 +117,26 @@ class FlowTest {
     private fun flingUp(times: Int, steps: Int = 8) = repeat(times) { dismissSystemDialogs(); device.swipe(w / 2, (h * 0.78).toInt(), w / 2, (h * 0.25).toInt(), steps); SystemClock.sleep(120) }
     private fun flingDown(times: Int, steps: Int = 8) = repeat(times) { dismissSystemDialogs(); device.swipe(w / 2, (h * 0.3).toInt(), w / 2, (h * 0.8).toInt(), steps); SystemClock.sleep(120) }
 
-    /** Drags along the right edge (the fast scroller) from [fromY] to [toY] fractions; screenshot before lifting. */
+    /** Drags the fast scroller (right edge) from [fromY] to [toY] (fractions of screen); screenshot before lifting. */
     private fun scrub(fromY: Float, toY: Float, name: String) {
-        // Make the scroller appear (it shows while the list moves), then grab it straight away.
         dismissSystemDialogs()
+        // The scroller shows while the list moves; nudge the list, wait until it's grabbable.
         device.swipe(w / 2, (h * 0.6).toInt(), w / 2, (h * 0.5).toInt(), 4)
-        SystemClock.sleep(900)
-        val x = (w - 12).toFloat()
-        val t0 = SystemClock.uptimeMillis()
-        fun ev(action: Int, y: Float, t: Long) {
-            val e = MotionEvent.obtain(t0, t, action, x, y, 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }
-            ui.injectInputEvent(e, true); e.recycle()
-        }
-        var t = t0
-        ev(MotionEvent.ACTION_DOWN, h * fromY, t)
-        for (i in 1..30) { t += 16; ev(MotionEvent.ACTION_MOVE, h * (fromY + (toY - fromY) * i / 30f), t); SystemClock.sleep(16) }
-        SystemClock.sleep(250)
+        val active = runCatching { compose.waitUntil(4000) { compose.onAllNodes(hasTestTag("fastScrollerActive"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
+        note("   scroller_grabbable=$active")
+        val root = compose.onAllNodes(isRoot()).onFirst()
+        root.performTouchInput { down(Offset(width - 10f, height * fromY)) }
+        for (i in 1..30) root.performTouchInput { moveTo(Offset(width - 10f, height * (fromY + (toY - fromY) * i / 30f))) }
+        compose.waitForIdle(); SystemClock.sleep(400)
         shot(name)
-        ev(MotionEvent.ACTION_UP, h * toY, t + 16)
-        SystemClock.sleep(300)
+        root.performTouchInput { up() }
+        compose.waitForIdle(); SystemClock.sleep(400)
     }
+
+    private fun waitText(text: String, timeout: Long = 10_000) =
+        compose.waitUntil(timeout) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun clickText(text: String) { compose.onAllNodes(hasText(text)).onFirst().performClick(); compose.waitForIdle() }
 
     private fun waitFor(tag: String, timeout: Long = 15_000) = compose.waitUntil(timeout) { compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
@@ -223,8 +228,9 @@ class FlowTest {
         gfxReset(); flingDown(15, steps = 6); gfx("thread_fling_4000_msgs"); shot("13_thread_scrolled")
         scrub(0.5f, 0.12f, "14_thread_fast_scroll_drag")
         shot("15_thread_after_scrub")
-        compose.onNode(hasContentDescription("Chat details")).performClick(); SystemClock.sleep(900); shot("16_chat_info")
-        device.pressBack(); SystemClock.sleep(700)
+        compose.onNode(hasContentDescription("Chat details")).performClick()
+        waitText("Jump to first message"); SystemClock.sleep(900); shot("16_chat_info")
+        device.pressBack(); SystemClock.sleep(1200); compose.waitForIdle()
         note("still_in_thread_after_sheet=${compose.onAllNodes(hasTestTag("thread")).fetchSemanticsNodes().isNotEmpty()}")
         // Photo bubble -> viewer
         if (compose.onAllNodes(hasTestTag("jumpLatest")).fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasTestTag("jumpLatest")).performClick()
@@ -240,7 +246,7 @@ class FlowTest {
 
         // ---- Stories
         tab("Home")
-        compose.onAllNodes(hasText("Your story")).onFirst().performClick()
+        waitText("Your story"); clickText("Your story")
         waitFor("stories"); SystemClock.sleep(1200); shot("18_story")
         SystemClock.sleep(6000); shot("19_story_next")
         device.pressBack(); SystemClock.sleep(600)
@@ -249,15 +255,19 @@ class FlowTest {
         tab("Reels"); SystemClock.sleep(1500); shot("20_reels")
         gfxReset(); flingUp(3, steps = 10); SystemClock.sleep(600); gfx("reels_swipes")
         tab("Search"); shot("21_search_explore")
-        compose.onNode(hasTestTag("search")).performClick()
-        device.executeShellCommand("input text aloo"); SystemClock.sleep(1200); shot("22_search_results")
+        compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput("aloo")
+        waitText("Messages ·", 8000); SystemClock.sleep(600); shot("22_search_results")
         device.pressBack(); SystemClock.sleep(300)
         tab("Profile"); tab("Profile"); SystemClock.sleep(1200)
-        compose.onAllNodes(hasText("Saved music")).onFirst().performClick(); SystemClock.sleep(800); shot("23_music")
-        device.pressBack(); SystemClock.sleep(500)
-        compose.onAllNodes(hasText("Your activity")).onFirst().performClick(); SystemClock.sleep(800); shot("24_activity")
-        device.pressBack(); SystemClock.sleep(500)
-        compose.onNode(hasContentDescription("Settings")).performClick(); SystemClock.sleep(800); shot("25_settings")
+        waitText("Saved music"); clickText("Saved music"); waitText("Search songs"); SystemClock.sleep(700); shot("23_music")
+        device.pressBack(); waitFor("savedGrid"); waitText("Your activity")
+        clickText("Your activity"); waitText("Interactions"); SystemClock.sleep(700); shot("24_activity")
+        device.pressBack(); waitFor("savedGrid")
+        compose.onAllNodes(hasContentDescription("Settings")).onFirst().performClick(); waitText("Your name in chats"); SystemClock.sleep(700); shot("25_settings")
+        device.pressBack(); waitFor("savedGrid")
+        // Collections and stories sections of the profile
+        compose.onNode(hasTestTag("section_Collections")).performClick(); SystemClock.sleep(900); shot("26_collections")
+        compose.onNode(hasTestTag("section_Stories")).performClick(); SystemClock.sleep(1500); shot("27_story_archive")
 
         val mem = shell("dumpsys meminfo $pkg").lineSequence().firstOrNull { it.contains("TOTAL PSS") || it.trim().startsWith("TOTAL") }
         note("meminfo: ${mem?.trim()}")

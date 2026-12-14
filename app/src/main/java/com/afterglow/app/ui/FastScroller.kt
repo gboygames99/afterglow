@@ -121,6 +121,7 @@ private fun Scrubber(
         // Touch strip: only active while the scroller is showing, so it never steals ordinary scrolls.
         Box(
             Modifier.align(Alignment.TopEnd).fillMaxHeight().width(40.dp)
+                .testTag(if (alpha > 0.5f) "fastScrollerActive" else "fastScrollerIdle")
                 .then(
                     if (alpha > 0.5f) Modifier.pointerInput(total, reverse, trackPx) {
                         awaitEachGesture {

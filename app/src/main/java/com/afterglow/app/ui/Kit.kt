@@ -14,8 +14,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,26 +78,43 @@ import com.afterglow.core.PostRef
 
 // ------------------------------------------------------------------ motion & feedback
 
+/**
+ * Press feedback: content shrinks slightly while pressed — the physical cue that makes taps feel responsive.
+ * Built as an Indication node (no per-item composition work), so long grids stay cheap.
+ */
+private data class PressScale(val scale: Float) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = PressScaleNode(interactionSource, scale)
+}
+
+private class PressScaleNode(private val source: InteractionSource, private val target: Float) : Modifier.Node(), DrawModifierNode {
+    private val anim = Animatable(1f)
+    override fun onAttach() {
+        coroutineScope.launch {
+            var pressed = 0
+            source.interactions.collect { i ->
+                when (i) {
+                    is PressInteraction.Press -> pressed++
+                    is PressInteraction.Release, is PressInteraction.Cancel -> pressed = (pressed - 1).coerceAtLeast(0)
+                }
+                launch { anim.animateTo(if (pressed > 0) target else 1f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
+            }
+        }
+    }
+    override fun ContentDrawScope.draw() {
+        val s = anim.value
+        if (s == 1f) drawContent() else scale(s) { this@draw.drawContent() }
+    }
+}
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-/** Content shrinks slightly while pressed — the small physical cue that makes taps feel responsive. */
 fun Modifier.pressable(
     onLongClick: (() -> Unit)? = null,
     scaleDown: Float = 0.97f,
     role: Role = Role.Button,
     onClick: () -> Unit,
-): Modifier = composed {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val s by animateFloatAsState(if (pressed) scaleDown else 1f, spring(dampingRatio = 0.7f, stiffness = 900f), label = "press")
-    val haptic = LocalHapticFeedback.current
-    // A layer only while the press animation runs; long grids of cards stay cheap to draw.
-    this.then(if (s != 1f) Modifier.graphicsLayer { scaleX = s; scaleY = s } else Modifier)
-        .combinedClickable(
-            interactionSource = source, indication = null, role = role,
-            onLongClick = onLongClick?.let { { haptic.performHapticFeedback(HapticFeedbackType.LongPress); it() } },
-            onClick = onClick,
-        )
-}
+): Modifier = this.combinedClickable(
+    interactionSource = null, indication = PressScale(scaleDown), role = role, onLongClick = onLongClick, onClick = onClick,
+)
 
 /** Loading placeholder: a soft light band sweeping across. */
 fun Modifier.shimmer(base: Color = Ag.s2): Modifier = composed {
@@ -200,12 +224,6 @@ fun PostCard(p: PostRef, modifier: Modifier = Modifier, aspect: Float = 0.8f, on
             .background(Brush.linearGradient(listOf(a, b), start = Offset.Zero, end = Offset(0f, Float.POSITIVE_INFINITY)))
             .pressable(onClick = onClick),
     ) {
-        // Large monogram as texture.
-        Text(
-            initials(owner).take(1), color = Color.White.copy(alpha = 0.07f), fontFamily = Ag.font, fontWeight = FontWeight.Bold,
-            fontSize = 72.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp),
-            maxLines = 1,
-        )
         Column(Modifier.fillMaxSize().padding(9.dp)) {
             Text(
                 p.caption.ifBlank { "No caption" }.replace('\n', ' ').trim(),

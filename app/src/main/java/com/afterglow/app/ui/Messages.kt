@@ -389,8 +389,8 @@ private fun ChatInfo(vm: AppViewModel, lib: Library, t: ChatThread, photos: List
                 t.participants.forEach { PersonRow(it, if (it == lib.me) "You" else null) {} }
             }
             if (photos.isNotEmpty()) {
-                SectionHeader("Photos · ${photos.size}")
-                photos.chunked(4).forEachIndexed { r, row ->
+                SectionHeader("Photos · ${photos.size}", if (photos.size > 24) "See all" else null) { onDismiss(); vm.push(Route.Photos(photos, 0)) }
+                photos.take(24).chunked(4).forEachIndexed { r, row ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 1.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         for (c in 0 until 4) Box(Modifier.weight(1f).aspectRatio(1f)) {
                             row.getOrNull(c)?.let { path ->
