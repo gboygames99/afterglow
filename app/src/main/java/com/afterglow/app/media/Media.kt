@@ -113,7 +113,7 @@ fun VaultVideo(
     var view by remember { mutableStateOf<VideoView?>(null) }
     val f = file
     Box(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
-        if (f != null) {
+        if (f != null) androidx.compose.runtime.key(f.absolutePath) {
             AndroidView(
                 factory = { ctx ->
                     VideoView(ctx).apply {

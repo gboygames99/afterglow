@@ -143,7 +143,6 @@ fun EmbedView(
                 }
             },
             update = { w -> if (w.tag != url) { w.tag = url; w.loadUrl(url) } },
-            onReset = { w -> w.stopLoading(); w.tag = null },
             onRelease = { w -> w.stopLoading(); w.destroy() },
         )
         if (loading) CircularProgressIndicator(color = Color.White.copy(alpha = 0.6f))
