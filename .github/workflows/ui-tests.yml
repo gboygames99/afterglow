@@ -50,6 +50,9 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb logcat -c
+            adb shell settings put global hidden_api_policy 1 ; true
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS ; true
+            sleep 20 ; adb shell input keyevent KEYCODE_HOME ; sleep 5 ; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS ; true
             adb shell am instrument -w -r -e class com.afterglow.app.FlowTest com.afterglow.app.test/androidx.test.runner.AndroidJUnitRunner > instrument.txt 2>&1 ; true
             mkdir -p ui-results ; adb pull /sdcard/Android/data/com.afterglow.app/files/ag ui-results/ ; true
             adb logcat -d > ui-results/logcat.txt ; true

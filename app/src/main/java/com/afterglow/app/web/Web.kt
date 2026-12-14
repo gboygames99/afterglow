@@ -162,7 +162,7 @@ object WebPool {
         w.stopLoading()
         w.tag = EmbedSession(url, kind)
         val fake = testHtml
-        if (fake != null) w.loadDataWithBaseURL(url, fake(url), "text/html", "utf-8", null) else w.loadUrl(url)
+        if (fake != null) w.loadDataWithBaseURL(url, fake(url), "text/html", "utf-8", url) else w.loadUrl(url)
     }
 
     private fun create(appCtx: Context): WebView = WebView(MutableContextWrapper(appCtx)).apply {

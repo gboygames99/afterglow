@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import com.afterglow.app.data.Importer
 import com.afterglow.app.web.WebPool
@@ -55,6 +56,7 @@ class FlowTest {
     }
 
     private fun shot(name: String) {
+        dismissSystemDialogs()
         inst.waitForIdleSync()
         SystemClock.sleep(350)
         val b: Bitmap = ui.takeScreenshot() ?: return
@@ -63,16 +65,32 @@ class FlowTest {
         writeOut("$name.png", out.toByteArray())
     }
 
-    private fun gfxReset() { shell("dumpsys gfxinfo $pkg reset") }
+    // Per-frame durations straight from the app window (FrameMetrics), in milliseconds.
+    private val frames = java.util.Collections.synchronizedList(ArrayList<Double>())
+    private var scenarioRef: ActivityScenario<MainActivity>? = null
+    private val frameListener = android.view.Window.OnFrameMetricsAvailableListener { _, m, _ ->
+        if (m.getMetric(android.view.FrameMetrics.FIRST_DRAW_FRAME) == 0L) frames += m.getMetric(android.view.FrameMetrics.TOTAL_DURATION) / 1_000_000.0
+    }
+    private val frameThread = android.os.HandlerThread("frames").apply { start() }
 
-    /** Frame stats since the last reset: total, janky %, and 50/90/95/99th percentile frame times. */
+    private fun gfxReset() { dismissSystemDialogs(); frames.clear() }
+
+    /** Frame stats since the last reset: count, share over 16.7 ms / 33 ms, and percentiles. */
     private fun gfx(label: String) {
-        val s = shell("dumpsys gfxinfo $pkg")
-        fun grab(key: String) = Regex("$key:\\s*([^\\n]+)").find(s)?.groupValues?.get(1)?.trim() ?: "?"
-        val line = "$label: frames=${grab("Total frames rendered")} janky=${grab("Janky frames")} p50=${grab("50th percentile")} " +
-            "p90=${grab("90th percentile")} p95=${grab("95th percentile")} p99=${grab("99th percentile")}"
-        report.appendLine(line)
-        android.util.Log.w("AfterglowPerf", line)
+        SystemClock.sleep(300)
+        val f = synchronized(frames) { frames.sorted() }
+        fun pct(p: Double) = if (f.isEmpty()) 0.0 else f[((f.size - 1) * p).toInt()]
+        val over16 = f.count { it > 16.7 } * 100.0 / f.size.coerceAtLeast(1)
+        val over33 = f.count { it > 33.4 } * 100.0 / f.size.coerceAtLeast(1)
+        note("$label: frames=${f.size} >16ms=${"%.1f".format(over16)}% >33ms=${"%.1f".format(over33)}% p50=${"%.1f".format(pct(0.5))} p90=${"%.1f".format(pct(0.9))} p99=${"%.1f".format(pct(0.99))} max=${"%.0f".format(f.lastOrNull() ?: 0.0)}")
+    }
+
+    /** The emulator's launcher sometimes shows "isn't responding"; it would swallow every touch. */
+    private fun dismissSystemDialogs() {
+        repeat(3) {
+            val wait = device.findObject(By.text("Wait")) ?: device.findObject(By.text("Close app")) ?: return
+            wait.click(); SystemClock.sleep(400)
+        }
     }
 
     private fun note(line: String) { report.appendLine(line); android.util.Log.w("AfterglowPerf", line) }
@@ -80,11 +98,12 @@ class FlowTest {
     private val w get() = device.displayWidth
     private val h get() = device.displayHeight
 
-    private fun flingUp(times: Int, steps: Int = 8) = repeat(times) { device.swipe(w / 2, (h * 0.78).toInt(), w / 2, (h * 0.25).toInt(), steps); SystemClock.sleep(120) }
-    private fun flingDown(times: Int, steps: Int = 8) = repeat(times) { device.swipe(w / 2, (h * 0.3).toInt(), w / 2, (h * 0.8).toInt(), steps); SystemClock.sleep(120) }
+    private fun flingUp(times: Int, steps: Int = 8) = repeat(times) { dismissSystemDialogs(); device.swipe(w / 2, (h * 0.78).toInt(), w / 2, (h * 0.25).toInt(), steps); SystemClock.sleep(120) }
+    private fun flingDown(times: Int, steps: Int = 8) = repeat(times) { dismissSystemDialogs(); device.swipe(w / 2, (h * 0.3).toInt(), w / 2, (h * 0.8).toInt(), steps); SystemClock.sleep(120) }
 
     /** Drags along the right edge (the fast scroller) from [fromY] to [toY] fractions; screenshot before lifting. */
     private fun scrub(fromY: Float, toY: Float, name: String) {
+        dismissSystemDialogs()
         val x = (w - 12).toFloat()
         val t0 = SystemClock.uptimeMillis()
         fun ev(action: Int, y: Float, t: Long) {
@@ -102,7 +121,7 @@ class FlowTest {
 
     private fun waitFor(tag: String, timeout: Long = 15_000) = compose.waitUntil(timeout) { compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun tab(name: String) { compose.onNode(hasTestTag("tab_$name")).performClick(); compose.waitForIdle(); SystemClock.sleep(400) }
+    private fun tab(name: String) { dismissSystemDialogs(); compose.onNode(hasTestTag("tab_$name")).performClick(); compose.waitForIdle(); SystemClock.sleep(400) }
 
     @Test
     fun fullFlow() {
@@ -133,6 +152,9 @@ class FlowTest {
         // ---- Launch to first frame of Home
         val t2 = SystemClock.elapsedRealtime()
         val scenario = ActivityScenario.launch(MainActivity::class.java)
+        scenarioRef = scenario
+        scenario.onActivity { it.window.addOnFrameMetricsAvailableListener(frameListener, android.os.Handler(frameThread.looper)) }
+        dismissSystemDialogs()
         waitFor("home", 30_000)
         note("launch_to_home_ms=${SystemClock.elapsedRealtime() - t2}")
         SystemClock.sleep(800)
