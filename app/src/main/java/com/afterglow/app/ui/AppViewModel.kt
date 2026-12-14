@@ -1,0 +1,113 @@
+package com.afterglow.app.ui
+
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.afterglow.app.AfterglowApp
+import com.afterglow.app.data.Importer
+import com.afterglow.app.data.Library
+import com.afterglow.app.media.Images
+import com.afterglow.core.PostRef
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+sealed interface UiState {
+    data object Loading : UiState
+    data class Welcome(val note: String? = null) : UiState
+    data class Importing(val status: String, val progress: Float) : UiState
+    data class Ready(val lib: Library) : UiState
+}
+
+/** Screens stacked over the tabs. */
+sealed interface Route {
+    data object Inbox : Route
+    data class Thread(val id: String, val focusIndex: Int? = null) : Route
+    data class Posts(val title: String, val posts: List<PostRef>, val start: Int) : Route
+    data class Grid(val title: String, val posts: List<PostRef>) : Route
+    data class Stories(val start: Int) : Route
+    data class Photos(val paths: List<String>, val start: Int) : Route
+    data class InstaWeb(val url: String, val title: String) : Route
+    data class People(val listIndex: Int) : Route
+    data object Activity : Route
+    data object Comments : Route
+    data object Searches : Route
+    data object Settings : Route
+    data object SignIn : Route
+}
+
+enum class Tab { Home, Explore, Reels, Music, Profile }
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    val store = (app as AfterglowApp).store
+
+    private val _state = MutableStateFlow<UiState>(UiState.Loading)
+    val state: StateFlow<UiState> = _state
+
+    val routes = MutableStateFlow<List<Route>>(emptyList())
+    val tab = MutableStateFlow(Tab.Home)
+
+    init { reload() }
+
+    private fun reload(note: String? = null) {
+        viewModelScope.launch {
+            _state.value = withContext(Dispatchers.IO) {
+                val dropped = store.dropUnfinishedImport()
+                if (store.hasData()) UiState.Ready(store.load())
+                else UiState.Welcome(note ?: if (dropped) "The last import didn't finish, so it was cleared. Please pick the zip again." else null)
+            }
+        }
+    }
+
+    fun import(uri: Uri) {
+        if (_state.value is UiState.Importing) return
+        val previous = _state.value
+        _state.value = UiState.Importing("Starting", 0f)
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    Images.clear()
+                    Importer(getApplication(), store).run(uri) { s, p -> _state.value = UiState.Importing(s, p) }
+                    store.load()
+                }
+            }
+            result.fold(
+                onSuccess = { routes.value = emptyList(); tab.value = Tab.Home; _state.value = UiState.Ready(it) },
+                onFailure = { e ->
+                    val msg = e.message ?: "Import failed."
+                    withContext(Dispatchers.IO) { store.dropUnfinishedImport() }
+                    _state.value = if (previous is UiState.Ready && withContext(Dispatchers.IO) { store.hasData() }) previous
+                        else UiState.Welcome(msg)
+                    if (previous is UiState.Ready) toast.value = msg
+                },
+            )
+        }
+    }
+
+    val toast = MutableStateFlow<String?>(null)
+
+    fun setMe(name: String) {
+        viewModelScope.launch {
+            val lib = withContext(Dispatchers.IO) { store.db.setMeta("me", name); store.load() }
+            _state.value = UiState.Ready(lib)
+        }
+    }
+
+    fun deleteEverything() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { store.deleteEverything(); Images.clear() }
+            routes.value = emptyList()
+            _state.value = UiState.Welcome("Everything was deleted from this phone.")
+        }
+    }
+
+    fun push(r: Route) { routes.value = routes.value + r }
+    fun pop(): Boolean {
+        if (routes.value.isEmpty()) return false
+        routes.value = routes.value.dropLast(1); return true
+    }
+    fun replaceTop(r: Route) { routes.value = routes.value.dropLast(1) + r }
+}

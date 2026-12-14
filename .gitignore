@@ -1,0 +1,18 @@
+.gradle/
+build/
+*/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+# Never commit signing material or downloaded models
+*.jks
+*.keystore
+keystore.properties
+
+
+
+# Never commit an export
+*.zip
