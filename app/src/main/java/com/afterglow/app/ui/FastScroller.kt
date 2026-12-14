@@ -91,7 +91,8 @@ private fun Scrubber(
     var dragging by remember { mutableStateOf(false) }
     var dragFraction by remember { mutableFloatStateOf(0f) }
     var target by remember { mutableIntStateOf(-1) }
-    var visibleHold by remember { mutableStateOf(false) }
+    // Shown briefly when a long list first appears, so you know you can grab it.
+    var visibleHold by remember { mutableStateOf(true) }
     LaunchedEffect(scrolling, dragging) {
         if (scrolling || dragging) visibleHold = true else { delay(2500); visibleHold = false }
     }

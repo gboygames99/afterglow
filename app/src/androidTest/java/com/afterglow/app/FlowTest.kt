@@ -121,7 +121,7 @@ class FlowTest {
     private fun scrub(fromY: Float, toY: Float, name: String) {
         dismissSystemDialogs()
         // The scroller shows while the list moves; nudge the list, wait until it's grabbable.
-        device.swipe(w / 2, (h * 0.6).toInt(), w / 2, (h * 0.5).toInt(), 4)
+        device.swipe(w / 2, (h * 0.65).toInt(), w / 2, (h * 0.45).toInt(), 10)
         val active = runCatching { compose.waitUntil(4000) { compose.onAllNodes(hasTestTag("fastScrollerActive"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
         note("   scroller_grabbable=$active")
         val root = compose.onAllNodes(isRoot()).onFirst()
