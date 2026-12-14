@@ -116,7 +116,9 @@ object WebPool {
     fun warmUp(context: Context) {
         appContext = context.applicationContext
         Looper.myQueue().addIdleHandler {
-            if (spares.isEmpty()) spares.addLast(create(context.applicationContext))
+            // Creating a WebView and loading a blank page starts the web engine and its renderer process,
+            // which is most of the delay before the first post appears.
+            if (spares.isEmpty()) spares.addLast(create(context.applicationContext).apply { loadUrl("about:blank") })
             false
         }
     }

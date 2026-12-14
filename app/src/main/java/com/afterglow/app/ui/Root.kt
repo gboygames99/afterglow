@@ -234,7 +234,7 @@ private fun Main(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureChang
 private fun RouteScreen(vm: AppViewModel, lib: Library, r: Route, pick: () -> Unit, onSecureChanged: () -> Unit) {
     when (r) {
         is Route.Thread -> ThreadScreen(vm, lib, r)
-        is Route.Viewer -> PostViewer(vm, lib, r.posts, r.start, r.title, inTab = false)
+        is Route.Viewer -> PostViewer(vm, lib, r.posts, r.start, r.title, inTab = false, origin = r.origin)
         is Route.Grid -> GridScreen(vm, lib, r)
         is Route.Stories -> StoryViewer(vm, lib, r.start)
         is Route.Photos -> PhotoViewer(vm, lib, r)

@@ -140,7 +140,8 @@ fun SavedBrowser(
     val lastViewed by vm.lastViewed.collectAsState()
     // Coming back from the viewer: make sure the post you ended on is on screen.
     LaunchedEffect(lastViewed, grid) {
-        val url = lastViewed ?: return@LaunchedEffect
+        val (from, url) = lastViewed ?: return@LaunchedEffect
+        if (from != "grid:$title") return@LaunchedEffect
         val row = grid.indexOfFirst { it is GridItem.Row && it.posts.any { p -> p.second.url == url } }
         if (row < 0) return@LaunchedEffect
         val item = headerCount + 1 + row
@@ -180,7 +181,7 @@ fun SavedBrowser(
                     is GridItem.Row -> Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 1.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         for (c in 0 until 3) Box(Modifier.weight(1f)) {
                             g.posts.getOrNull(c)?.let { (i, p) ->
-                                PostCard(p, Modifier.fillMaxWidth().testTag("post_$i")) { vm.push(Route.Viewer(title, filtered, i)) }
+                                PostCard(p, Modifier.fillMaxWidth().testTag("post_$i")) { vm.push(Route.Viewer(title, filtered, i, origin = "grid:$title")) }
                             }
                         }
                     }

@@ -60,7 +60,7 @@ import kotlinx.coroutines.flow.filter
  * advance, so their embeds load before you reach them. A scrubber on the right edge jumps across hundreds.
  */
 @Composable
-fun PostViewer(vm: AppViewModel, lib: Library, posts: List<PostRef>, start: Int, title: String, inTab: Boolean) {
+fun PostViewer(vm: AppViewModel, lib: Library, posts: List<PostRef>, start: Int, title: String, inTab: Boolean, origin: String? = null) {
     if (posts.isEmpty()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             if (!inTab) TopBar(title, onBack = { vm.pop() })
@@ -71,7 +71,8 @@ fun PostViewer(vm: AppViewModel, lib: Library, posts: List<PostRef>, start: Int,
     val pager = rememberPagerState(initialPage = start.coerceIn(0, posts.size - 1)) { posts.size }
     val ctx = LocalContext.current
     var details by remember { mutableStateOf<PostRef?>(null) }
-    LaunchedEffect(pager.settledPage) { vm.lastViewed.value = posts[pager.settledPage].url }
+    // Tell the grid this viewer was opened from which post you ended on, so it can keep it on screen.
+    LaunchedEffect(pager.settledPage) { if (origin != null) vm.lastViewed.value = origin to posts[pager.settledPage].url }
     if (inTab) LaunchedEffect(Unit) {
         vm.reselect.filter { it == Tab.Reels }.collect { if (pager.currentPage > 6) pager.scrollToPage(3); pager.animateScrollToPage(0) }
     }
@@ -108,6 +109,7 @@ fun PostViewer(vm: AppViewModel, lib: Library, posts: List<PostRef>, start: Int,
             posts.getOrNull(i)?.let { p -> if (p.timeMs != null) monthShortOf(p.timeMs) else "#${i + 1}" }
         }
     }
+    androidx.activity.compose.BackHandler(enabled = details != null) { details = null }
     details?.let { p -> PostDetails(vm, lib, p) { details = null } }
 }
 

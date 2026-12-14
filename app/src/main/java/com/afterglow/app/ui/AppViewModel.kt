@@ -25,7 +25,7 @@ sealed interface UiState {
 /** Screens stacked over the tabs. */
 sealed interface Route {
     data class Thread(val id: String, val focusIndex: Int? = null) : Route
-    data class Viewer(val title: String, val posts: List<PostRef>, val start: Int) : Route
+    data class Viewer(val title: String, val posts: List<PostRef>, val start: Int, val origin: String? = null) : Route
     data class Grid(val title: String, val posts: List<PostRef>) : Route
     data class Stories(val start: Int) : Route
     data class Photos(val paths: List<String>, val start: Int) : Route
@@ -54,7 +54,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val reselect = kotlinx.coroutines.flow.MutableSharedFlow<Tab>(extraBufferCapacity = 4)
 
     /** The post last shown in the viewer, so a grid can scroll to it when you come back. */
-    val lastViewed = MutableStateFlow<String?>(null)
+    val lastViewed = MutableStateFlow<Pair<String, String>?>(null)
 
     fun selectTab(t: Tab) {
         if (tab.value == t) reselect.tryEmit(t) else tab.value = t

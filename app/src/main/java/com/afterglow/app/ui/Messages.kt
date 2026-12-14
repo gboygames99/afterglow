@@ -249,6 +249,8 @@ fun ThreadScreen(vm: AppViewModel, lib: Library, r: Route.Thread) {
             }
         }
     }
+    androidx.activity.compose.BackHandler(enabled = info) { info = false }
+    androidx.activity.compose.BackHandler(enabled = searching && !info) { searching = false; q = ""; focus = null }
     if (info) ChatInfo(vm, lib, t, photos, onJumpStart = { info = false; scope.launch { state.scrollToItem(msgs.size) } }) { info = false }
 }
 

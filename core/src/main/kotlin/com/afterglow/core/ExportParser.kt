@@ -113,6 +113,8 @@ class ExportParser(private val src: ExportSource, private val progress: (String)
 
     // ---------------------------------------------------------------- messages
 
+    private val hashtag = Regex("#[\\p{L}\\p{N}_]+")
+
     private val messageFile = Regex("(^|/)messages/(inbox|message_requests)/([^/]+)/message_(\\d+)\\.html$")
 
     fun parseThreads(): List<ChatThread> {
@@ -151,21 +153,21 @@ class ExportParser(private val src: ExportSource, private val progress: (String)
         val dateText = Html.entryDate(entry)
         if (content == null && dateText == null) return null // the "message request" banner row
         val media = content?.let { mediaIn(it, file) }.orEmpty()
-        val links = content?.select("a[href]")?.map { it.attr("href").trim() }
+        val links = content?.select(Q.aHref)?.map { it.attr("href").trim() }
             ?.filter { it.startsWith("http", true) }?.distinct().orEmpty()
         val texts = ArrayList<String>()
         var preview: LinkPreview? = null
         val reactions = ArrayList<String>()
         val blocks = content?.children()?.singleOrNull()?.takeIf { it.tagName() == "div" }?.children() ?: content?.children()
         for (b in blocks.orEmpty()) {
-            if (b.select("img, video, audio, source").isNotEmpty()) continue
-            if (b.select("ul, li").isNotEmpty()) {
-                b.select("li").map { it.text().trim() }.filter { it.isNotEmpty() }.forEach { reactions += it }
+            if (b.select(Q.media).isNotEmpty()) continue
+            if (b.select(Q.ulLi).isNotEmpty()) {
+                b.select(Q.li).map { it.text().trim() }.filter { it.isNotEmpty() }.forEach { reactions += it }
                 continue
             }
             if (b.children().any { it.tagName() == "div" }) {
-                val parts = b.select("div").filter { it.ownText().isNotBlank() }.map { it.ownText().trim() }
-                val url = b.selectFirst("a[href]")?.attr("href")
+                val parts = b.select(Q.div).filter { it.ownText().isNotBlank() }.map { it.ownText().trim() }
+                val url = b.selectFirst(Q.aHref)?.attr("href")
                 val t = parts.firstOrNull { it != url }.orEmpty()
                 if (t.isNotEmpty() || url != null) preview = LinkPreview(t, url)
                 continue
@@ -192,7 +194,7 @@ class ExportParser(private val src: ExportSource, private val progress: (String)
 
     internal fun mediaIn(el: Element, file: String): List<MediaRef> {
         val out = LinkedHashMap<String, MediaRef>()
-        for (m in el.select("img[src], video[src], audio[src], source[src], a[href]")) {
+        for (m in el.select(Q.mediaSrc)) {
             val href = if (m.tagName() == "a") m.attr("href") else m.attr("src")
             val p = index.resolve(file, href) ?: continue
             if (p.endsWith(".html", true)) continue
@@ -214,24 +216,24 @@ class ExportParser(private val src: ExportSource, private val progress: (String)
     }
 
     internal fun parsePostEntry(entry: Element): PostRef? {
-        val anchors = entry.select("a[href]").map { it.attr("href").trim() }
+        val anchors = entry.select(Q.aHref).map { it.attr("href").trim() }
         val href = anchors.firstOrNull { Links.shortcode(it) != null }
             ?: anchors.firstOrNull { it.contains("instagram.com", true) } ?: return null
         val kvs = Html.kv(entry)
         val ownerBlock = Html.section(entry, "Owner")
         val ownerKv = ownerBlock?.let(Html::kv).orEmpty()
-        val ownerHref = ownerBlock?.select("a[href]")?.map { it.attr("href") }?.firstNotNullOfOrNull(Links::profileUsername)
+        val ownerHref = ownerBlock?.select(Q.aHref)?.map { it.attr("href") }?.firstNotNullOfOrNull(Links::profileUsername)
         val ownerUsername = Html.firstValue(ownerKv, "Username", "User name")?.removePrefix("@")?.trim()
             ?: ownerHref
         val ownerName = Html.firstValue(ownerKv, "Name", "Full name")?.trim()
         val caption = Html.firstValue(kvs, "Caption", "Title").orEmpty()
         val tags = LinkedHashSet<String>()
         Html.section(entry, "Hashtags")?.let { sec ->
-            sec.select("div._a6-p").filter { it.children().isEmpty() }.map { it.text().trim() }
+            sec.select(Q.a6p).filter { it.children().isEmpty() }.map { it.text().trim() }
                 .filter { it.isNotEmpty() && !it.equals("Name", true) }
                 .forEach { tags += "#" + it.removePrefix("#") }
         }
-        Regex("#[\\p{L}\\p{N}_]+").findAll(caption).forEach { tags += it.value }
+        hashtag.findAll(caption).forEach { tags += it.value }
         val dateText = Html.entryDate(entry)
             ?: kvs.firstOrNull { it.key.contains("time", true) || it.key.contains("date", true) }?.value
         val url = Links.canonical(href)
@@ -253,7 +255,7 @@ class ExportParser(private val src: ExportSource, private val progress: (String)
         return Html.entries(d).mapNotNull { e ->
             val kvs = Html.kv(e)
             val name = Html.firstValue(kvs, "Name") ?: return@mapNotNull null
-            val urls = e.select("a[href]").map { it.attr("href") }.filter { Links.shortcode(it) != null }
+            val urls = e.select(Q.aHref).map { it.attr("href") }.filter { Links.shortcode(it) != null }
                 .map(Links::canonical).distinct()
             val dateText = kvs.firstOrNull { Dates.looksLikeDate(it.value) }?.value ?: Html.entryDate(e)
             SavedCollection(name, Dates.parse(dateText), urls)
@@ -317,13 +319,13 @@ class ExportParser(private val src: ExportSource, private val progress: (String)
 
     internal fun parsePerson(e: Element): Person? {
         val kvs = Html.kv(e)
-        val href = e.select("a[href]").map { it.attr("href") }.firstOrNull { it.contains("instagram.com", true) }
+        val href = e.select(Q.aHref).map { it.attr("href") }.firstOrNull { it.contains("instagram.com", true) }
         val username = Html.firstValue(kvs, "Username")
             ?: e.children().firstOrNull { it.tagName() == "h2" }?.text()?.trim()?.takeIf { it.isNotEmpty() }
             ?: href?.let(Links::profileUsername)
             ?: return null
         val dateText = Html.entryDate(e)
-            ?: e.select("div").lastOrNull { it.children().isEmpty() && Dates.looksLikeDate(it.text()) }?.text()
+            ?: e.select(Q.div).lastOrNull { it.children().isEmpty() && Dates.looksLikeDate(it.text()) }?.text()
         return Person(username.removePrefix("@"), Html.firstValue(kvs, "Name"), href, Dates.parse(dateText))
     }
 

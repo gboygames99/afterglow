@@ -114,6 +114,7 @@ fun MusicScreen(vm: AppViewModel, lib: Library) {
             FastScroller(list, Modifier.align(Alignment.TopEnd)) { i -> music.getOrNull(i)?.let { monthShortOf(it.timeMs) } }
         }
     }
+    androidx.activity.compose.BackHandler(enabled = open != null) { open = null }
     open?.let { t -> TrackSheet(t) { open = null } }
 }
 

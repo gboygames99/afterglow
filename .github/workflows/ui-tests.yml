@@ -28,7 +28,7 @@ jobs:
         run: ./gradlew --no-daemon :core:test
 
       - name: Build app + test APKs
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+        run: ./gradlew --no-daemon :app:assembleBenchmark :app:assembleBenchmarkAndroidTest
 
       - name: Enable KVM
         run: |
@@ -47,8 +47,8 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb install -r app/build/outputs/apk/benchmark/app-benchmark.apk
+            adb install -r app/build/outputs/apk/androidTest/benchmark/app-benchmark-androidTest.apk
             adb logcat -c
             adb shell settings put global hidden_api_policy 1 ; true
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS ; true

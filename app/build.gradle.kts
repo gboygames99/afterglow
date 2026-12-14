@@ -46,6 +46,18 @@ android {
         }
     }
 
+    // Same code as release but signed with the debug key and not shrunk, so the device tests measure
+    // real (non-debuggable) speed.
+    buildTypes {
+        create("benchmark") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("debug")
+        }
+    }
+    testBuildType = "benchmark"
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -108,4 +120,5 @@ dependencies {
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.uiautomator)
     debugImplementation(libs.compose.ui.test.manifest)
+    add("benchmarkImplementation", libs.compose.ui.test.manifest)
 }

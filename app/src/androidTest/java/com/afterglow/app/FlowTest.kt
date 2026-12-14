@@ -115,8 +115,9 @@ class FlowTest {
     /** Drags along the right edge (the fast scroller) from [fromY] to [toY] fractions; screenshot before lifting. */
     private fun scrub(fromY: Float, toY: Float, name: String) {
         // Make the scroller appear (it shows while the list moves), then grab it straight away.
+        dismissSystemDialogs()
         device.swipe(w / 2, (h * 0.6).toInt(), w / 2, (h * 0.5).toInt(), 4)
-        SystemClock.sleep(150)
+        SystemClock.sleep(900)
         val x = (w - 12).toFloat()
         val t0 = SystemClock.uptimeMillis()
         fun ev(action: Int, y: Float, t: Long) {
