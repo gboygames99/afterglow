@@ -46,16 +46,19 @@ android {
         }
     }
 
-    // Release code (R8 on) signed with the debug key, so device tests run against what you install.
+    // Non-debuggable build for realistic timings in the device tests.
     buildTypes {
         create("benchmark") {
-            initWith(getByName("release"))
+            initWith(getByName("debug"))
             isDebuggable = false
             signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("debug")
+        }
+        // Exactly the release build (R8, resource shrinking) but signed with the debug key, for the smoke test.
+        create("smoke") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
-            // Same R8 shrinking/optimisation as release; names kept so the device test can reach the app's classes.
-            proguardFiles("benchmark-rules.pro")
-            testProguardFiles("benchmark-test-rules.pro")
         }
     }
     testBuildType = "benchmark"
