@@ -386,7 +386,7 @@ private fun CurrentCard(
             }
             if (item.collections.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Save into", style = Ag.micro, color = Ag.muted)
                     item.collections.forEach { c ->
                         Row(Modifier.clip(RoundedCornerShape(8.dp)).background(Ag.s2).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
