@@ -229,6 +229,13 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
                         }
                     }
                 }
+                if (view == View.TODO && model.loaded && todo.isNotEmpty()) {
+                    item(key = "next:" + todo.first().key) {
+                        NextCard(todo.first(), mode, onOpen = { open(todo.first()) }, onSkip = {
+                            model.set(todo.first().key, if (selected == Scope.Skipped) null else Transfer.State.SKIPPED)
+                        }, skippedView = selected == Scope.Skipped)
+                    }
+                }
                 item(key = "options") {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Segmented(listOf("app" to "Another app", "web" to "In Afterglow"), mode) { mode = it; prefs.transferMode = it }
@@ -272,11 +279,6 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
                     if (!model.loaded) item(key = "loading") { Box(Modifier.fillMaxWidth().padding(16.dp).height(140.dp).clip(RoundedCornerShape(18.dp)).shimmer()) }
                     else if (todo.isEmpty()) item(key = "fin") { Finished(selected, skippedCount) { selected = Scope.AllSaved } }
                     else {
-                        item(key = "next:" + todo.first().key) {
-                            NextCard(todo.first(), mode, onOpen = { open(todo.first()) }, onSkip = {
-                                model.set(todo.first().key, if (selected == Scope.Skipped) null else Transfer.State.SKIPPED)
-                            }, skippedView = selected == Scope.Skipped)
-                        }
                         if (todo.size > 1) item(key = "thenH") { SectionHeader("Then", "${todo.size - 1} more") }
                         items(todo.drop(1), key = { "t:" + it.key }) { it ->
                             QueueRow(it, null, mode, onOpen = { open(it) }, onUndo = {})

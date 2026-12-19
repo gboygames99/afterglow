@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -200,7 +201,7 @@ class FlowTest {
         val seen = ArrayList<String>()
         repeat(3) { round ->
             val k = currentKey(); seen += k
-            compose.onNode(hasTestTag("openSave")).performClick(); compose.waitForIdle()
+            compose.onNode(hasTestTag("openSave")).performScrollTo().performClick(); compose.waitForIdle()
             device.pressHome(); SystemClock.sleep(1200)
             device.executeShellCommand("am start -n com.afterglow.app/.MainActivity"); SystemClock.sleep(1500)
             runCatching { waitFor("askBar") }.onFailure { shot("02x_no_ask_round$round"); throw it }
