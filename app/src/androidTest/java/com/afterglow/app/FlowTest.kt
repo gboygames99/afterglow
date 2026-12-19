@@ -142,6 +142,8 @@ class FlowTest {
 
     private fun tab(name: String) { dismissSystemDialogs(); compose.onNode(hasTestTag("tab_$name")).performClick(); compose.waitForIdle(); SystemClock.sleep(400) }
 
+    private var moved = false
+
     @Test
     fun fullFlow() {
         outDir.exists()
@@ -188,6 +190,16 @@ class FlowTest {
         shot("01_home")
         gfxReset(); flingUp(6); gfx("home_scroll"); shot("02_home_scrolled")
         flingDown(8)
+
+        // ---- Move saves to a new account
+        compose.onNode(hasTestTag("transferCard")).performClick()
+        waitFor("transfer"); SystemClock.sleep(900); shot("02a_transfer")
+        repeat(2) { clickText("Already saved"); SystemClock.sleep(500) }
+        clickText("Skip"); SystemClock.sleep(900)
+        moved = compose.onAllNodes(hasText("2 of", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        note("transfer_progress_counts=$moved")
+        shot("02b_transfer_progress")
+        device.pressBack(); waitFor("home")
 
         // ---- Profile / saved grid: flings, then one drag on the fast scroller
         tab("Profile"); shot("03_profile")
@@ -276,6 +288,7 @@ class FlowTest {
         writeOut("report.txt", report.toString().toByteArray())
         scenario.close()
         assertTrue("fast scroller should reach posts beyond #300", reachedDeep)
+        assertTrue("transfer progress should count", moved)
     }
 
 }

@@ -58,6 +58,7 @@ class Store(context: Context) {
 
     fun deleteEverything() {
         db.clearAll()
+        db.clearTransfer()
         vault.wipe()
     }
 }

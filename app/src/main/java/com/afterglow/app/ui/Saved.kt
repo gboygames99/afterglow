@@ -235,6 +235,8 @@ fun ProfileTab(vm: AppViewModel, lib: Library) {
                     PillButton("Saved music", Modifier.weight(1f)) { vm.push(Route.Music) }
                 }
                 Spacer(Modifier.height(10.dp))
+                if (lib.saved.isNotEmpty()) TransferCard(vm, lib)
+                Spacer(Modifier.height(10.dp))
             }
         }
         item(key = "sections") {

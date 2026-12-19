@@ -23,6 +23,7 @@ import com.afterglow.core.SavedCollection
 import com.afterglow.core.SearchItem
 import com.afterglow.core.Story
 import com.afterglow.core.Track
+import com.afterglow.core.Transfer
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 /** A media file in the vault, with its pixel size (0 when unknown). */
@@ -34,7 +35,7 @@ data class MediaInfo(val vault: String, val kind: MediaKind, val w: Int, val h: 
 class Db private constructor(private val db: SupportSQLiteDatabase) {
 
     companion object {
-        private const val VERSION = 2
+        private const val VERSION = 3
         @Volatile private var loaded = false
 
         fun open(context: Context, key: ByteArray): Db {
@@ -51,6 +52,8 @@ class Db private constructor(private val db: SupportSQLiteDatabase) {
                             db.execSQL("ALTER TABLE media ADD COLUMN w INTEGER DEFAULT 0")
                             db.execSQL("ALTER TABLE media ADD COLUMN h INTEGER DEFAULT 0")
                         }
+                        // v3: progress of moving saves to a new account.
+                        if (oldVersion < 3) db.execSQL(TRANSFER_TABLE)
                     }
                 })
                 .build()
@@ -75,7 +78,11 @@ class Db private constructor(private val db: SupportSQLiteDatabase) {
             "CREATE TABLE searches(idx INTEGER, term TEXT, time_ms INTEGER)",
             "CREATE TABLE comments(idx INTEGER, text TEXT, owner TEXT, media_kind TEXT, media_path TEXT, time_ms INTEGER, date_text TEXT)",
             "CREATE TABLE media(path TEXT PRIMARY KEY, vault TEXT, kind TEXT, w INTEGER DEFAULT 0, h INTEGER DEFAULT 0)",
+            TRANSFER_TABLE,
         )
+
+        /** Not cleared by a re-import: progress follows the post links, which stay the same. */
+        const val TRANSFER_TABLE = "CREATE TABLE IF NOT EXISTS transfer(key TEXT PRIMARY KEY, state TEXT, at INTEGER)"
     }
 
     private inline fun <T> query(sql: String, vararg args: Any?, crossinline map: (Cursor) -> T): List<T> =
@@ -97,6 +104,20 @@ class Db private constructor(private val db: SupportSQLiteDatabase) {
         if (v == null) db.delete("meta", "k=?", arrayOf(k))
         else db.insert("meta", CONFLICT_REPLACE, ContentValues().apply { put("k", k); put("v", v) })
     }
+
+    fun transferStates(): Map<String, Transfer.State> = query("SELECT key, state FROM transfer") {
+        it.str(0) to runCatching { Transfer.State.valueOf(it.str(1)) }.getOrDefault(Transfer.State.DONE)
+    }.toMap()
+
+    fun setTransfer(key: String, state: Transfer.State?) {
+        if (state == null) db.delete("transfer", "key=?", arrayOf(key))
+        else db.insert("transfer", CONFLICT_REPLACE, ContentValues().apply { put("key", key); put("state", state.name); put("at", System.currentTimeMillis()) })
+    }
+
+    /** Items marked done since [sinceMs] (for "today"). */
+    fun transferDoneSince(sinceMs: Long): Int = query("SELECT COUNT(*) FROM transfer WHERE state='DONE' AND at>=?", sinceMs) { it.getInt(0) }.first()
+
+    fun clearTransfer() { db.execSQL("DELETE FROM transfer") }
 
     fun clearAll() = tx { TABLES.forEach { db.execSQL("DELETE FROM $it") } }
 

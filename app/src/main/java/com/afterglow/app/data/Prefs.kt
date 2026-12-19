@@ -18,4 +18,21 @@ class Prefs(context: Context) {
     var feedMedia: Boolean
         get() = sp.getBoolean("feed_media", true)
         set(v) = sp.edit().putBoolean("feed_media", v).apply()
+
+    /** Move-to-new-account: open posts in the Instagram app ("app") or inside Afterglow ("web"). */
+    var transferMode: String
+        get() = sp.getString("transfer_mode", "app") ?: "app"
+        set(v) = sp.edit().putString("transfer_mode", v).apply()
+
+    var transferAutoNext: Boolean
+        get() = sp.getBoolean("transfer_auto_next", true)
+        set(v) = sp.edit().putBoolean("transfer_auto_next", v).apply()
+
+    var transferOldestFirst: Boolean
+        get() = sp.getBoolean("transfer_oldest_first", true)
+        set(v) = sp.edit().putBoolean("transfer_oldest_first", v).apply()
+
+    var transferTipSeen: Boolean
+        get() = sp.getBoolean("transfer_tip_seen", false)
+        set(v) = sp.edit().putBoolean("transfer_tip_seen", v).apply()
 }

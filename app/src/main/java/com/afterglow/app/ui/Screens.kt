@@ -241,6 +241,7 @@ fun SettingsScreen(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureCha
                 if (signedIn) NavRow("Signed in to Instagram", "Sign out") { Web.signOut { signedIn = false; vm.toast.value = "Signed out" } }
                 else NavRow("Sign in to Instagram (optional)", "") { vm.push(Route.SignIn) }
             }
+            item { NavRow("Move saves to a new account", "") { vm.push(Route.Transfer) } }
             item { SectionHeader("Privacy") }
             item { ToggleRow("App lock", "Fingerprint or screen lock when you open Afterglow.", lock) { lock = it; prefs.appLock = it } }
             item { ToggleRow("Block screenshots", "Also hides Afterglow in recent apps.", secure) { secure = it; prefs.secureScreen = it; onSecureChanged() } }

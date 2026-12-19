@@ -37,6 +37,8 @@ sealed interface Route {
     data object Searches : Route
     data object Settings : Route
     data object SignIn : Route
+    data object Transfer : Route
+    data class TransferWeb(val keys: List<String>, val scopeLabel: String) : Route
 }
 
 enum class Tab { Home, Reels, Messages, Search, Profile }

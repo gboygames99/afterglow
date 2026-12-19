@@ -165,6 +165,7 @@ private fun HomeTab(vm: AppViewModel, lib: Library) {
                 }
             }
         }
+        if (lib.saved.isNotEmpty()) item(key = "transfer") { Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { TransferCard(vm, lib) } }
         if (memories.isNotEmpty()) {
             item(key = "otd") { SectionHeader("On this day") }
             item(key = "otdRow") {

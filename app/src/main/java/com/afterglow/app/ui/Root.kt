@@ -246,5 +246,7 @@ private fun RouteScreen(vm: AppViewModel, lib: Library, r: Route, pick: () -> Un
         Route.Searches -> SearchesScreen(vm, lib)
         Route.Settings -> SettingsScreen(vm, lib, pick, onSecureChanged)
         Route.SignIn -> SignInScreen(vm)
+        Route.Transfer -> TransferScreen(vm, lib)
+        is Route.TransferWeb -> TransferWebScreen(vm, lib, r)
     }
 }
