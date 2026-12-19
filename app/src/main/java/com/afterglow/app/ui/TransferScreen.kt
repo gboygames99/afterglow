@@ -194,7 +194,8 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
             hook != null -> hook(url ?: item.key)
             url != null -> openLink(ctx, url, appPkg)
             item.track != null -> {
-                copy(ctx, "${item.track.title} ${item.track.artist}".trim())
+                val t = item.track!!
+                copy(ctx, "${t.title} ${t.artist}".trim())
                 vm.toast.value = "Song name copied. Paste it into Instagram search"
                 openSearch(ctx, appPkg)
             }
