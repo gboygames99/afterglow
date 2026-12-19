@@ -191,14 +191,33 @@ class FlowTest {
         gfxReset(); flingUp(6); gfx("home_scroll"); shot("02_home_scrolled")
         flingDown(8)
 
-        // ---- Move saves to a new account
+        // ---- Move saves to a new account: open → leave → come back → confirm, several times; nothing may repeat.
+        com.afterglow.app.ui.TransferHooks.opener = { true }
         compose.onNode(hasTestTag("transferCard")).performClick()
-        waitFor("transfer"); SystemClock.sleep(900); shot("02a_transfer")
-        repeat(2) { clickText("Already saved"); SystemClock.sleep(500) }
-        clickText("Skip"); SystemClock.sleep(900)
-        moved = compose.onAllNodes(hasText("2 of", substring = true)).fetchSemanticsNodes().isNotEmpty()
-        note("transfer_progress_counts=$moved")
-        shot("02b_transfer_progress")
+        waitFor("transfer"); waitFor("currentItem"); SystemClock.sleep(600); shot("02a_transfer")
+        fun currentKey(): String = compose.onNode(hasTestTag("currentItem"), useUnmergedTree = true).fetchSemanticsNode()
+            .config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.firstOrNull() ?: "?"
+        val seen = ArrayList<String>()
+        repeat(3) { round ->
+            val k = currentKey(); seen += k
+            compose.onNode(hasTestTag("openSave")).performClick(); compose.waitForIdle()
+            device.pressHome(); SystemClock.sleep(1200)
+            device.executeShellCommand("am start -n com.afterglow.app/.MainActivity"); SystemClock.sleep(1500)
+            waitFor("askBar"); if (round == 0) shot("02b_transfer_ask")
+            if (round == 1) clickText("Skip") else compose.onNode(hasTestTag("askSaved")).performClick()
+            compose.waitForIdle(); SystemClock.sleep(700)
+        }
+        val after = currentKey(); seen += after
+        moved = seen.toSet().size == seen.size && compose.onAllNodes(hasText("2 of", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        note("transfer_keys=${seen.joinToString { it.substringAfterLast("/", "").ifEmpty { it.takeLast(12) } }} distinct_and_counted=$moved")
+        // Leave the screen and come back: progress must still be there and the order must continue, not restart.
+        device.pressBack(); waitFor("home"); compose.onNode(hasTestTag("transferCard")).performClick(); waitFor("currentItem"); SystemClock.sleep(600)
+        val resumed = currentKey()
+        note("transfer_resume_continues=${resumed == after}")
+        moved = moved && resumed == after
+        shot("02c_transfer_progress")
+        clickText("Done · 3"); SystemClock.sleep(700); shot("02d_transfer_done_list")
+        com.afterglow.app.ui.TransferHooks.opener = null
         device.pressBack(); waitFor("home")
 
         // ---- Profile / saved grid: flings, then one drag on the fast scroller

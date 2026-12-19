@@ -40,4 +40,8 @@ class Prefs(context: Context) {
     var transferApp: String
         get() = sp.getString("transfer_app", "") ?: ""
         set(v) = sp.edit().putString("transfer_app", v).apply()
+
+    var transferAwaiting: String
+        get() = sp.getString("transfer_awaiting", "") ?: ""
+        set(v) = sp.edit().putString("transfer_awaiting", v).apply()
 }

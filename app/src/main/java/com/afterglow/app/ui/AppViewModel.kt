@@ -109,12 +109,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun deleteEverything() {
+        transfer.resetAll()
         viewModelScope.launch {
             withContext(Dispatchers.IO) { store.deleteEverything(); SingletonImageLoader.get(getApplication()).memoryCache?.clear() }
             routes.value = emptyList()
             _state.value = UiState.Welcome("Everything was deleted from this phone.")
         }
     }
+
+    /** Progress of moving saves to a new account (shared by all screens). */
+    val transfer: TransferModel by lazy { TransferModel(store, viewModelScope).also { it.reload() } }
 
     fun currentLibrary(): Library? = (_state.value as? UiState.Ready)?.lib
 
