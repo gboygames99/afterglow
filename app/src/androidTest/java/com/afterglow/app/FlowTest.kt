@@ -203,7 +203,8 @@ class FlowTest {
             compose.onNode(hasTestTag("openSave")).performClick(); compose.waitForIdle()
             device.pressHome(); SystemClock.sleep(1200)
             device.executeShellCommand("am start -n com.afterglow.app/.MainActivity"); SystemClock.sleep(1500)
-            waitFor("askBar"); if (round == 0) shot("02b_transfer_ask")
+            runCatching { waitFor("askBar") }.onFailure { shot("02x_no_ask_round$round"); throw it }
+            if (round == 0) shot("02b_transfer_ask")
             if (round == 1) clickText("Skip") else compose.onNode(hasTestTag("askSaved")).performClick()
             compose.waitForIdle(); SystemClock.sleep(700)
         }

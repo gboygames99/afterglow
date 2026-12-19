@@ -173,6 +173,20 @@ private fun Main(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureChang
     val back = remember { Animatable(0f) }
     var backSwipe by remember { mutableStateOf(false) }
 
+    // Back from re-saving a post in another app, even if Android restarted Afterglow meanwhile:
+    // go straight back to the transfer screen, which asks whether you saved it.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.DisposableEffect(lifecycle) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME && vm.store.prefs.transferAwaiting.isNotEmpty() &&
+                vm.routes.value.lastOrNull() != Route.Transfer) {
+                vm.routes.value = vm.routes.value.filter { it != Route.Transfer } + Route.Transfer
+            }
+        }
+        lifecycle.addObserver(obs)
+        onDispose { lifecycle.removeObserver(obs) }
+    }
+
     // System back on a tab other than Home goes to Home first, like Instagram.
     BackHandler(enabled = routes.isEmpty() && tab != Tab.Home) { vm.tab.value = Tab.Home }
     // Predictive back: the screen follows your thumb, then lets go.
