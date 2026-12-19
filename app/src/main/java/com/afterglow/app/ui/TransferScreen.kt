@@ -3,6 +3,7 @@ package com.afterglow.app.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -96,16 +97,41 @@ private fun Scope.label(): String = when (this) {
     is Scope.Collection -> name
 }
 
-fun instagramInstalled(ctx: Context): Boolean = ctx.packageManager.getLaunchIntentForPackage(IG_PACKAGE) != null
+/** An app that can open instagram.com links (the official app, a wrapper app, a browser…). */
+data class LinkApp(val pkg: String, val label: String)
 
-/** Opens a post in the Instagram app. False when the app isn't there. */
-private fun openInApp(ctx: Context, url: String): Boolean = try {
-    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(IG_PACKAGE)); true
-} catch (e: ActivityNotFoundException) { false }
+private const val SAMPLE = "https://www.instagram.com/p/C0000000000/"
 
-private fun openInstagramApp(ctx: Context): Boolean {
-    val i = ctx.packageManager.getLaunchIntentForPackage(IG_PACKAGE) ?: return false
-    ctx.startActivity(i); return true
+/** Apps installed on the phone that say they open Instagram post links. */
+fun linkApps(ctx: Context): List<LinkApp> {
+    val pm = ctx.packageManager
+    val found = pm.queryIntentActivities(Intent(Intent.ACTION_VIEW, Uri.parse(SAMPLE)), PackageManager.MATCH_ALL)
+    return found.map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+        .filter { it.first != ctx.packageName }.distinctBy { it.first }
+        .map { LinkApp(it.first, it.second) }
+        .sortedWith(compareBy({ it.pkg != IG_PACKAGE }, { it.label.lowercase() }))
+}
+
+fun appLabel(ctx: Context, pkg: String): String = runCatching {
+    val pm = ctx.packageManager; pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString()
+}.getOrDefault(pkg)
+
+/**
+ * Opens a post link. With no app chosen the link goes through Android's normal routing, so your
+ * "Open supported links" settings decide (your wrapper app, if you set it). A chosen app gets it directly.
+ */
+private fun openLink(ctx: Context, url: String, pkg: String): Boolean {
+    val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+    if (pkg.isNotEmpty()) {
+        try { ctx.startActivity(Intent(i).setPackage(pkg)); return true } catch (e: ActivityNotFoundException) { /* fall through to default routing */ }
+    }
+    return try { ctx.startActivity(i); true } catch (e: ActivityNotFoundException) { false }
+}
+
+/** For music: open the chosen app (or, with none chosen, Instagram's search page through your link settings). */
+private fun openSearch(ctx: Context, pkg: String): Boolean {
+    if (pkg.isNotEmpty()) ctx.packageManager.getLaunchIntentForPackage(pkg)?.let { ctx.startActivity(it); return true }
+    return openLink(ctx, "https://www.instagram.com/explore/", "")
 }
 
 /** Progress storage, read and written off the main thread. */
@@ -133,7 +159,9 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
     var selected by remember { mutableStateOf<Scope>(Scope.AllSaved) }
     var oldestFirst by remember { mutableStateOf(prefs.transferOldestFirst) }
     var autoNext by remember { mutableStateOf(prefs.transferAutoNext) }
-    var mode by remember { mutableStateOf(if (prefs.transferMode == "app" && !instagramInstalled(ctx)) "web" else prefs.transferMode) }
+    var mode by remember { mutableStateOf(prefs.transferMode) }
+    var appPkg by remember { mutableStateOf(prefs.transferApp) }
+    var choosingApp by remember { mutableStateOf(false) }
     var showTip by remember { mutableStateOf(!prefs.transferTipSeen) }
     var pinned by remember { mutableStateOf<String?>(null) }     // item you tapped in "Up next"
     var awaiting by remember { mutableStateOf<Transfer.Item?>(null) } // opened in Instagram, waiting for you to come back
@@ -164,12 +192,12 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
             vm.push(Route.TransferWeb(keys, selected.label())); return
         }
         val ok = when {
-            post != null -> openInApp(ctx, post.url)
-            track != null -> { copy(ctx, "${track.title} ${track.artist}".trim()); vm.toast.value = "Song name copied — paste it in Instagram search"; openInstagramApp(ctx) }
+            post != null -> openLink(ctx, post.url, appPkg)
+            track != null -> { copy(ctx, "${track.title} ${track.artist}".trim()); vm.toast.value = "Song name copied — paste it in Instagram search"; openSearch(ctx, appPkg) }
             else -> false
         }
         if (ok) { awaiting = item; showTip = false; prefs.transferTipSeen = true }
-        else { mode = "web"; prefs.transferMode = "web"; vm.toast.value = "Instagram app not found — opening here instead"; open(item) }
+        else { mode = "web"; prefs.transferMode = "web"; vm.toast.value = "No app opened the link — opening here instead"; open(item) }
     }
 
     // Coming back from Instagram: tick the item off, then open the next one after a short countdown.
@@ -193,6 +221,8 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
         if (countdown == 1) { countdown = 0; current?.let(::open) } else countdown--
     }
     BackHandler(enabled = countdown > 0) { countdown = 0 }
+    BackHandler(enabled = choosingApp) { choosingApp = false }
+    if (choosingApp) AppPicker(appPkg, onPick = { appPkg = it; prefs.transferApp = it; choosingApp = false }) { choosingApp = false }
 
     val avgMs = if (marks.size >= 3) (marks.last() - marks.first()) / (marks.size - 1) else 9_000L
     val etaMin = ((progress.remaining * avgMs) / 60_000L).toInt()
@@ -220,7 +250,7 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
                 }
                 item(key = "options") {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Segmented(listOf("app" to "Instagram app", "web" to "In Afterglow"), mode) { mode = it; prefs.transferMode = it }
+                        Segmented(listOf("app" to "Another app", "web" to "In Afterglow"), mode) { mode = it; prefs.transferMode = it }
                         Spacer(Modifier.weight(1f))
                         Text(if (oldestFirst) "Oldest first" else "Newest first", style = Ag.small.semibold, color = Ag.link,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable { oldestFirst = !oldestFirst; prefs.transferOldestFirst = oldestFirst }.padding(8.dp))
@@ -229,6 +259,19 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
                 item(key = "current") {
                     if (current == null) Finished(selected, progress) { selected = Scope.AllSaved }
                     else CurrentCard(lib, current, position = progress.done + progress.skipped + 1, total = progress.total) { open(current) }
+                }
+                if (mode == "app") item(key = "openWith") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Ag.s1)
+                            .pressable(scaleDown = 0.99f) { choosingApp = true }.padding(horizontal = 14.dp, vertical = 12.dp).testTag("openWith"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Open posts with", style = Ag.micro, color = Ag.muted)
+                            Text(if (appPkg.isEmpty()) "Your link settings (default app)" else appLabel(ctx, appPkg), style = Ag.bodyStrong, color = Ag.text, maxLines = 1)
+                        }
+                        Text("Change", style = Ag.small.semibold, color = Ag.link)
+                    }
                 }
                 if (showTip) item(key = "tip") {
                     Tip(mode) { showTip = false; prefs.transferTipSeen = true }
@@ -335,8 +378,8 @@ private fun Tip(mode: String, onClose: () -> Unit) {
         Text("How it works", style = Ag.heading, color = Ag.text)
         Spacer(Modifier.height(8.dp))
         val steps = if (mode == "app") listOf(
-            "Make sure the Instagram app is signed in to your new account.",
-            "Tap Open & save. The post opens in Instagram.",
+            "Sign in to your new account in your Instagram app (official or another one; pick it under Open posts with).",
+            "Tap Open & save. The post opens in that app.",
             "Tap the bookmark. Long-press it to pick a collection.",
             "Swipe back. Afterglow ticks it off and opens the next one.",
         ) else listOf(
@@ -415,7 +458,7 @@ private fun ActionBar(mode: String, needsSignIn: Boolean, onOpen: () -> Unit, on
             Icon(Icons.Rounded.PlayArrow, null, tint = Color.White)
             Spacer(Modifier.width(8.dp))
             Text(
-                when { needsSignIn -> "Sign in to your new account"; mode == "app" -> "Open & save in Instagram"; else -> "Open & save here" },
+                when { needsSignIn -> "Sign in to your new account"; mode == "app" -> "Open & save"; else -> "Open & save here" },
                 style = Ag.bodyStrong.copy(fontSize = 16.sp), color = Color.White,
             )
         }
@@ -559,5 +602,32 @@ fun TransferCard(vm: AppViewModel, lib: Library) {
                 }
             }
         }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun AppPicker(current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val apps = remember { linkApps(ctx) }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Ag.s1) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
+            Text("Open posts with", style = Ag.title, color = Ag.text, modifier = Modifier.padding(horizontal = 20.dp))
+            Text("Pick the app that's signed in to your new account.", style = Ag.small, color = Ag.muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
+            PickRow("Your link settings", "Uses whichever app you set to open Instagram links", current.isEmpty()) { onPick("") }
+            apps.forEach { a -> PickRow(a.label, a.pkg, current == a.pkg) { onPick(a.pkg) } }
+            if (apps.isEmpty()) Text("No app on this phone says it opens Instagram links. Use \"Your link settings\" or the In Afterglow mode.", style = Ag.small, color = Ag.faint, modifier = Modifier.padding(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun PickRow(title: String, sub: String, selected: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().pressable(scaleDown = 0.99f, onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Ag.bodyStrong, color = Ag.text)
+            Text(sub, style = Ag.micro, color = Ag.faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (selected) Icon(Icons.Rounded.Check, "Selected", tint = Ag.rose)
     }
 }

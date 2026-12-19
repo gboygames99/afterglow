@@ -35,4 +35,9 @@ class Prefs(context: Context) {
     var transferTipSeen: Boolean
         get() = sp.getBoolean("transfer_tip_seen", false)
         set(v) = sp.edit().putBoolean("transfer_tip_seen", v).apply()
+
+    /** App that opens posts for re-saving: "" = follow the phone's link settings, else a package name. */
+    var transferApp: String
+        get() = sp.getString("transfer_app", "") ?: ""
+        set(v) = sp.edit().putString("transfer_app", v).apply()
 }

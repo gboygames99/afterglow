@@ -10,6 +10,12 @@
     <queries>
         <!-- To open posts in the Instagram app for re-saving on your new account. -->
         <package android:name="com.instagram.android" />
+        <!-- Any app that opens instagram.com links (e.g. a third-party Instagram app), for "Open posts with". -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" android:host="www.instagram.com" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
