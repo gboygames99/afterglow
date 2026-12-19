@@ -196,7 +196,7 @@ class FlowTest {
         compose.onNode(hasTestTag("transferCard")).performClick()
         waitFor("transfer"); waitFor("currentItem"); SystemClock.sleep(600); shot("02a_transfer")
         fun currentKey(): String = compose.onNode(hasTestTag("currentItem"), useUnmergedTree = true).fetchSemanticsNode()
-            .config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.firstOrNull() ?: "?"
+            .config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { null }?.firstOrNull() ?: "?"
         val seen = ArrayList<String>()
         repeat(3) { round ->
             val k = currentKey(); seen += k
