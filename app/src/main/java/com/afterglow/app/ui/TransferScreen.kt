@@ -200,7 +200,7 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             TopBar("Move to new account", onBack = { vm.pop() }, subtitle = if (Web.signedIn() || mode == "app") "Re-save everything, one tap each" else "Sign in to your new account to start")
-            LazyColumn(Modifier.weight(1f).testTag("transfer"), contentPadding = PaddingValues(bottom = 120.dp)) {
+            LazyColumn(Modifier.weight(1f).testTag("transfer"), contentPadding = PaddingValues(bottom = 190.dp)) {
                 item(key = "hero") { Hero(overall, today, etaMin, progress, selected) }
                 item(key = "scopes") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -226,25 +226,12 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
                             modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable { oldestFirst = !oldestFirst; prefs.transferOldestFirst = oldestFirst }.padding(8.dp))
                     }
                 }
-                if (showTip) item(key = "tip") {
-                    Tip(mode) { showTip = false; prefs.transferTipSeen = true }
-                }
-                if (mode == "web" && !Web.signedIn()) item(key = "signin") {
-                    Column(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(18.dp)).background(Ag.s1).padding(18.dp)) {
-                        Text("Sign in to your new account", style = Ag.heading, color = Ag.text)
-                        Text("In-app mode saves with the account signed in here. You'll type your password on Instagram's own page.", style = Ag.small, color = Ag.muted)
-                        Spacer(Modifier.height(12.dp))
-                        PillButton("Sign in", primary = true) { vm.push(Route.SignIn) }
-                    }
-                }
                 item(key = "current") {
                     if (current == null) Finished(selected, progress) { selected = Scope.AllSaved }
-                    else CurrentCard(
-                        lib, current, mode, position = progress.done + progress.skipped + 1, total = progress.total,
-                        onOpen = { open(current) },
-                        onSkip = { mark(current, Transfer.State.SKIPPED) },
-                        onAlready = { mark(current, Transfer.State.DONE) },
-                    )
+                    else CurrentCard(lib, current, position = progress.done + progress.skipped + 1, total = progress.total) { open(current) }
+                }
+                if (showTip) item(key = "tip") {
+                    Tip(mode) { showTip = false; prefs.transferTipSeen = true }
                 }
                 if (inARow > 0 && inARow % BREAK_EVERY == 0 && countdown == 0 && justDone != null) item(key = "break") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Ag.s1).padding(16.dp)) {
@@ -263,6 +250,11 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
                     items(recent, key = { "d:" + it.key }) { it -> QueueRow(lib, it, st[it.key]) { mark(it, null); pinned = it.key } }
                 }
             }
+        }
+        val needsSignIn = mode == "web" && !Web.signedIn()
+        if (current != null && justDone == null) Box(Modifier.align(Alignment.BottomCenter)) {
+            ActionBar(mode, needsSignIn, onOpen = { open(current) }, onSkip = { mark(current, Transfer.State.SKIPPED) },
+                onAlready = { mark(current, Transfer.State.DONE) }, onSignIn = { vm.push(Route.SignIn) })
         }
         // Bottom bar after coming back: confirmation, undo, and the countdown to the next post.
         AnimatedVisibility(
@@ -364,10 +356,7 @@ private fun Tip(mode: String, onClose: () -> Unit) {
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun CurrentCard(
-    lib: Library, item: Transfer.Item, mode: String, position: Int, total: Int,
-    onOpen: () -> Unit, onSkip: () -> Unit, onAlready: () -> Unit,
-) {
+private fun CurrentCard(lib: Library, item: Transfer.Item, position: Int, total: Int, onOpen: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(16.dp).testTag("currentItem")) {
         Text("NEXT UP · $position OF $total", style = Ag.micro, color = Ag.faint)
         Spacer(Modifier.height(8.dp))
@@ -411,14 +400,24 @@ private fun CurrentCard(
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** Always within thumb reach at the bottom of the screen. */
+@Composable
+private fun ActionBar(mode: String, needsSignIn: Boolean, onOpen: () -> Unit, onSkip: () -> Unit, onAlready: () -> Unit, onSignIn: () -> Unit) {
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Ag.bg, Ag.bg))).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 10.dp)) {
         Row(
-            Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(Ag.glow).pressable(scaleDown = 0.98f, onClick = onOpen).testTag("openSave"),
+            Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(Ag.glow)
+                .pressable(scaleDown = 0.98f, onClick = if (needsSignIn) onSignIn else onOpen).testTag("openSave"),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.PlayArrow, null, tint = Color.White)
             Spacer(Modifier.width(8.dp))
-            Text(if (mode == "app") "Open & save in Instagram" else "Open & save here", style = Ag.bodyStrong.copy(fontSize = 16.sp), color = Color.White)
+            Text(
+                when { needsSignIn -> "Sign in to your new account"; mode == "app" -> "Open & save in Instagram"; else -> "Open & save here" },
+                style = Ag.bodyStrong.copy(fontSize = 16.sp), color = Color.White,
+            )
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
