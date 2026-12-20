@@ -1,0 +1,11 @@
+Performing Streamed Install
+Success
+media id: 1000000018
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/zip flg=0x1 cmp=com.afterglow.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.afterglow.app/.MainActivity
+TotalTime: 1378
+WaitTime: 1382
+Complete
+alive: 6667
