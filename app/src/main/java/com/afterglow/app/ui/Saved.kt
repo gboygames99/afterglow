@@ -153,7 +153,7 @@ fun SavedBrowser(
         LazyColumn(state = state, modifier = Modifier.fillMaxSize().testTag("savedGrid"), contentPadding = PaddingValues(bottom = 32.dp)) {
             header()
             stickyHeader(key = "filters") {
-                Column(Modifier.fillMaxWidth().background(Color(0xF0050C1C))) {
+                Column(Modifier.fillMaxWidth().background(Color(0xFF050C1C))) {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${Fmt.count(filtered.size)} ${if (filtered.size == 1) "post" else "posts"}", style = Ag.small.semibold, color = Ag.muted, modifier = Modifier.weight(1f))
                         IconBtn(Icons.Rounded.Search, "Search saved", tint = if (searching) Ag.rose else Ag.text, size = 22) { searching = !searching; if (!searching) query = "" }
