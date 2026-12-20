@@ -107,7 +107,7 @@ fun StoryViewer(vm: AppViewModel, lib: Library, start: Int) {
                 ) { _, dy -> scope.launch { drag.snapTo((drag.value + dy).coerceAtLeast(0f)) } }
             },
     ) {
-        Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 8.dp, bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(Ag.s1)) {
+        Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 8.dp, bottom = 8.dp).glass(RoundedCornerShape(16.dp))) {
             when {
                 info == null -> FillCenter { Text("This story's media isn't in the export", style = Ag.small, color = Ag.muted) }
                 isVideo -> VaultVideo(vm.store.vault, info.vault, extOf(s.media!!.path), Modifier.fillMaxSize(), loop = false, paused = held,

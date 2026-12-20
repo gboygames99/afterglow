@@ -54,6 +54,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -132,6 +134,21 @@ fun Modifier.shimmer(base: Color = Ag.s2): Modifier = composed {
     }
 }
 
+// ------------------------------------------------------------------ glass
+
+/**
+ * Frosted glass: a faint translucent fill, lighter at the top, with a cyan rim that catches the light on
+ * the upper edge and fades away below.
+ */
+fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape, strong: Boolean = false): Modifier = this
+    .clip(shape)
+    .background(Brush.verticalGradient(if (strong) listOf(Color(0x2AA8D8FF), Color(0x149CCBFF)) else listOf(Color(0x1CA8D8FF), Color(0x0B9CCBFF))))
+    .border(1.dp, Brush.verticalGradient(listOf(Color(0x666CF0FF), Color(0x1A6CF0FF), Color(0x0D6CF0FF))), shape)
+
+/** A soft cyan light under the main action of a screen. */
+fun Modifier.cyanGlow(shape: androidx.compose.ui.graphics.Shape, elevation: androidx.compose.ui.unit.Dp = 14.dp): Modifier =
+    this.shadow(elevation, shape, ambientColor = Color(0xFF2EC9FF), spotColor = Color(0xFF2EC9FF))
+
 // ------------------------------------------------------------------ bars & headers
 
 @Composable
@@ -142,7 +159,7 @@ fun TopBar(
     leading: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    Column(Modifier.fillMaxWidth().background(Ag.bg).statusBarsPadding()) {
+    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) IconBtn(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onClick = onBack) else Spacer(Modifier.width(12.dp))
             if (leading != null) { leading(); Spacer(Modifier.width(10.dp)) }
@@ -174,10 +191,11 @@ fun SectionHeader(title: String, action: String? = null, onAction: () -> Unit = 
 
 @Composable
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
-    val bg by androidx.compose.animation.animateColorAsState(if (selected) Ag.text else Ag.s2, label = "chip")
     val fg by androidx.compose.animation.animateColorAsState(if (selected) Ag.bg else Ag.text, label = "chipText")
+    val shape = RoundedCornerShape(17.dp)
     Box(
-        Modifier.height(34.dp).clip(RoundedCornerShape(17.dp)).background(bg).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        Modifier.height(34.dp).then(if (selected) Modifier.cyanGlow(shape, 8.dp).clip(shape).background(Ag.ember) else Modifier.glass(shape))
+            .clickable(onClick = onClick).padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, style = Ag.small.copy(fontWeight = FontWeight.SemiBold), color = fg, maxLines = 1) }
 }
@@ -185,14 +203,14 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(12.dp)).background(Ag.s2).padding(horizontal = 12.dp),
+        modifier.fillMaxWidth().height(42.dp).glass(RoundedCornerShape(14.dp)).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Search, null, tint = Ag.muted, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) Text(placeholder, style = Ag.body, color = Ag.faint, maxLines = 1)
-            BasicTextField(value, onChange, singleLine = true, textStyle = Ag.body.copy(color = Ag.text), cursorBrush = SolidColor(Ag.rose), modifier = Modifier.fillMaxWidth())
+            BasicTextField(value, onChange, singleLine = true, textStyle = Ag.body.copy(color = Ag.text), cursorBrush = SolidColor(Ag.ember), modifier = Modifier.fillMaxWidth())
         }
         if (value.isNotEmpty()) Icon(Icons.Rounded.Close, "Clear", tint = Ag.muted, modifier = Modifier.size(20.dp).clip(CircleShape).clickable { onChange("") })
     }
@@ -220,7 +238,7 @@ fun PostCard(p: PostRef, modifier: Modifier = Modifier, aspect: Float = 0.8f, on
     val owner = p.ownerUsername ?: p.ownerName ?: "instagram"
     val (a, b) = Ag.tint(owner)
     Box(
-        modifier.aspectRatio(aspect).clip(RoundedCornerShape(4.dp))
+        modifier.aspectRatio(aspect).clip(RoundedCornerShape(6.dp)).border(0.5.dp, Ag.line, RoundedCornerShape(6.dp))
             .background(Brush.linearGradient(listOf(a, b), start = Offset.Zero, end = Offset(0f, Float.POSITIVE_INFINITY)))
             .pressable(onClick = onClick),
     ) {

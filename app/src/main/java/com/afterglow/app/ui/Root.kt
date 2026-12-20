@@ -69,6 +69,7 @@ fun AppRoot(vm: AppViewModel, locked: Boolean, lockError: String?, onUnlock: () 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.import(uri) }
     val pick = { picker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }
     Box(Modifier.fillMaxSize().background(Ag.bg)) {
+        Backdrop()
         AnimatedContent(
             targetState = state, contentKey = { it::class },
             transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(200)) }, label = "state",
@@ -86,7 +87,7 @@ fun AppRoot(vm: AppViewModel, locked: Boolean, lockError: String?, onUnlock: () 
             LaunchedEffect(msg) { delay(2600); vm.toast.value = null }
             Box(
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 76.dp)
-                    .clip(RoundedCornerShape(14.dp)).background(Ag.s3).padding(horizontal = 18.dp, vertical = 12.dp),
+                    .glass(RoundedCornerShape(14.dp), strong = true).background(Ag.s3).padding(horizontal = 18.dp, vertical = 12.dp),
             ) { Text(msg, style = Ag.small.semibold, color = Ag.text) }
         }
     }
@@ -142,7 +143,7 @@ private fun Importing(s: UiState.Importing) {
         Text("Rebuilding your account", style = Ag.title, color = Ag.text)
         Spacer(Modifier.height(20.dp))
         Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Ag.s2)) {
-            Box(Modifier.fillMaxWidth(p).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Ag.glow))
+            Box(Modifier.fillMaxWidth(p).height(6.dp).cyanGlow(RoundedCornerShape(3.dp)).clip(RoundedCornerShape(3.dp)).background(Ag.glow))
         }
         Spacer(Modifier.height(12.dp))
         Text(s.status, style = Ag.small, color = Ag.muted)
@@ -154,7 +155,8 @@ private fun Importing(s: UiState.Importing) {
 
 @Composable
 private fun LockScreen(error: String?, onUnlock: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Ag.bg).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Box(Modifier.fillMaxSize()) { Backdrop() }
+    Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Rounded.Lock, null, tint = Ag.ember, modifier = Modifier.size(40.dp))
         Spacer(Modifier.height(18.dp))
         Wordmark(28)
@@ -221,7 +223,7 @@ private fun Main(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureChang
             t
         },
         label = "routes",
-        modifier = Modifier.fillMaxSize().background(Ag.bg),
+        modifier = Modifier.fillMaxSize(),
     ) { stack ->
         val top = stack.lastOrNull()
         val p = if (stack === routes) back.value else 0f
@@ -235,8 +237,10 @@ private fun Main(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureChang
                     shape = RoundedCornerShape((28 * p).dp)
                     clip = true
                 }
-            }.background(Ag.bg),
+            },
         ) {
+            // Each screen carries its own sky, so screens never show through each other mid-transition.
+            Backdrop()
             if (top == null) holder.SaveableStateProvider("tabs") { Tabs(vm, lib, tab) }
             else holder.SaveableStateProvider("r${stack.size}:${top::class.simpleName}") { RouteScreen(vm, lib, top, pick, onSecureChanged) }
             if (p > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f * p)))

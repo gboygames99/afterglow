@@ -246,7 +246,7 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
                 }
                 if (mode == "app") item(key = "openWith") {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Ag.s1)
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(14.dp))
                             .pressable(scaleDown = 0.99f) { choosingApp = true }.padding(horizontal = 14.dp, vertical = 12.dp).testTag("openWith"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -258,7 +258,7 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
                     }
                 } else if (!Web.signedIn()) item(key = "signin") {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Ag.s1)
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(14.dp))
                             .pressable(scaleDown = 0.99f) { vm.push(Route.SignIn) }.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -313,7 +313,7 @@ fun TransferScreen(vm: AppViewModel, lib: Library) {
 @Composable
 private fun Hero(overall: Transfer.Progress, today: Int) {
     val f by animateFloatAsState(overall.fraction, tween(600, easing = Ag.emphasized), label = "ring")
-    Row(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(24.dp)).background(Ag.s1).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(16.dp).glass(RoundedCornerShape(24.dp)).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(84.dp)) {
                 val stroke = 8.dp.toPx(); val inset = stroke / 2
@@ -366,7 +366,7 @@ private fun Tip(mode: String, onClose: () -> Unit) {
 @Composable
 private fun NextCard(item: Transfer.Item, mode: String, onOpen: () -> Unit, onSkip: () -> Unit, skippedView: Boolean) {
     Column(
-        Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(22.dp)).background(Ag.s1).padding(16.dp)
+        Modifier.fillMaxWidth().padding(16.dp).glass(RoundedCornerShape(22.dp)).padding(16.dp)
             .testTag("currentItem").semantics { contentDescription = item.key },
     ) {
         Text(if (skippedView) "SKIPPED EARLIER" else "UP NEXT", style = Ag.micro, color = Ag.faint)
@@ -389,7 +389,7 @@ private fun NextCard(item: Transfer.Item, mode: String, onOpen: () -> Unit, onSk
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Save into", style = Ag.micro, color = Ag.muted, modifier = Modifier.padding(top = 6.dp))
                     item.collections.forEach { c ->
-                        Row(Modifier.clip(RoundedCornerShape(8.dp)).background(Ag.s2).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.glass(RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Bookmark, null, tint = Ag.ember, modifier = Modifier.size(13.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(c, style = Ag.small.semibold, color = Ag.text)
@@ -414,7 +414,7 @@ private fun NextCard(item: Transfer.Item, mode: String, onOpen: () -> Unit, onSk
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
-                Modifier.weight(2f).height(50.dp).clip(RoundedCornerShape(14.dp)).background(Ag.glow).pressable(scaleDown = 0.98f, onClick = onOpen).testTag("openSave"),
+                Modifier.weight(2f).height(50.dp).cyanGlow(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Ag.glow).pressable(scaleDown = 0.98f, onClick = onOpen).testTag("openSave"),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.PlayArrow, null, tint = Color.White)
@@ -433,14 +433,14 @@ private fun AskBar(item: Transfer.Item, onSaved: () -> Unit, onNotYet: () -> Uni
         Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Ag.bg.copy(alpha = 0.9f), Ag.bg)))
             .navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 12.dp).testTag("askBar"),
     ) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Ag.s3).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().cyanGlow(RoundedCornerShape(22.dp), 18.dp).glass(RoundedCornerShape(22.dp), strong = true).background(Ag.s3).padding(16.dp)) {
             Text("Did you save it?", style = Ag.heading, color = Ag.text)
             Text(item.title + (item.post?.caption?.takeIf { it.isNotBlank() }?.let { " · " + it.replace('\n', ' ') } ?: ""),
                 style = Ag.small, color = Ag.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
-                    Modifier.weight(1.6f).height(46.dp).clip(RoundedCornerShape(12.dp)).background(Ag.glow).pressable(onClick = onSaved).testTag("askSaved"),
+                    Modifier.weight(1.6f).height(46.dp).cyanGlow(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Ag.glow).pressable(onClick = onSaved).testTag("askSaved"),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
@@ -468,7 +468,7 @@ private fun QueueRow(item: Transfer.Item, state: Transfer.State?, mode: String, 
         Spacer(Modifier.width(8.dp))
         when (state) {
             null -> Text(if (mode == "app") "Open" else "Open here", style = Ag.small.semibold, color = Ag.text,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Ag.s2).pressable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 8.dp))
+                modifier = Modifier.glass(RoundedCornerShape(10.dp)).pressable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 8.dp))
             else -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (state == Transfer.State.DONE) "Saved" else "Skipped", style = Ag.micro, color = if (state == Transfer.State.DONE) Ag.ember else Ag.faint)
                 Spacer(Modifier.width(8.dp))
@@ -533,10 +533,10 @@ fun TransferWebScreen(vm: AppViewModel, lib: Library, r: Route.TransferWeb) {
             )
             if (loading) Box(Modifier.fillMaxWidth().height(3.dp).shimmer(Ag.rose.copy(alpha = 0.5f)))
         }
-        Row(Modifier.fillMaxWidth().background(Ag.bg).navigationBarsPadding().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().background(Color(0xF0050C1C)).navigationBarsPadding().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SmallAction(Icons.Rounded.SkipNext, "Skip", Modifier.weight(1f)) { next(Transfer.State.SKIPPED) }
             Row(
-                Modifier.weight(2f).height(44.dp).clip(RoundedCornerShape(12.dp)).background(Ag.glow).pressable { next(Transfer.State.DONE) },
+                Modifier.weight(2f).height(44.dp).cyanGlow(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Ag.glow).pressable { next(Transfer.State.DONE) },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
@@ -554,11 +554,11 @@ fun TransferCard(vm: AppViewModel, lib: Library) {
     val pr = remember(lib, st) { Transfer.progress(Transfer.items(lib.export, Scope.AllSaved), st) }
     val doneAll = pr.total > 0 && pr.remaining == 0
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Ag.s1).border(1.dp, Ag.line, RoundedCornerShape(18.dp))
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(18.dp)).border(1.dp, Ag.line, RoundedCornerShape(18.dp))
             .pressable { vm.push(Route.Transfer) }.padding(14.dp).testTag("transferCard"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(Ag.glow), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(42.dp).cyanGlow(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Ag.glow), contentAlignment = Alignment.Center) {
             Icon(if (doneAll) Icons.Rounded.Check else Icons.Rounded.Bookmark, null, tint = Color.White)
         }
         Spacer(Modifier.width(12.dp))
@@ -571,7 +571,7 @@ fun TransferCard(vm: AppViewModel, lib: Library) {
             if (pr.done + pr.skipped > 0 && !doneAll) {
                 Spacer(Modifier.height(6.dp))
                 Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Ag.s3)) {
-                    Box(Modifier.fillMaxWidth(pr.fraction).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Ag.glow))
+                    Box(Modifier.fillMaxWidth(pr.fraction).height(4.dp).cyanGlow(RoundedCornerShape(2.dp)).clip(RoundedCornerShape(2.dp)).background(Ag.glow))
                 }
             }
         }
@@ -580,7 +580,7 @@ fun TransferCard(vm: AppViewModel, lib: Library) {
 
 @Composable
 private fun Segmented(options: List<Pair<String, String>>, value: String, onChange: (String) -> Unit) {
-    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Ag.s2).padding(3.dp)) {
+    Row(Modifier.glass(RoundedCornerShape(12.dp)).padding(3.dp)) {
         options.forEach { (k, label) ->
             val on = k == value
             Text(label, style = Ag.small.semibold, color = if (on) Ag.bg else Ag.text,
@@ -591,7 +591,7 @@ private fun Segmented(options: List<Pair<String, String>>, value: String, onChan
 
 @Composable
 private fun SmallAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
-    Row(modifier.height(44.dp).clip(RoundedCornerShape(12.dp)).background(Ag.s2).pressable(onClick = onClick), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.height(44.dp).glass(RoundedCornerShape(12.dp)).pressable(onClick = onClick), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = Ag.text, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
         Text(label, style = Ag.small.semibold, color = Ag.text)
@@ -603,7 +603,7 @@ private fun SmallAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
 private fun AppPicker(current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val apps = remember { linkApps(ctx) }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Ag.s1) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Ag.bgSolid) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
             Text("Open posts with", style = Ag.title, color = Ag.text, modifier = Modifier.padding(horizontal = 20.dp))
             Text("Pick the app that's signed in to your new account.", style = Ag.small, color = Ag.muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))

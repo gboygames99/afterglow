@@ -123,7 +123,7 @@ fun MusicScreen(vm: AppViewModel, lib: Library) {
 private fun TrackSheet(t: Track, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val q = java.net.URLEncoder.encode("${t.title} ${t.artist}".trim(), "UTF-8")
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Ag.s1) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Ag.bgSolid) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 20.dp)) {
             Text(t.title, style = Ag.title, color = Ag.text, modifier = Modifier.padding(horizontal = 20.dp))
             Text(t.artist, style = Ag.body, color = Ag.muted, modifier = Modifier.padding(horizontal = 20.dp))
@@ -198,7 +198,7 @@ fun CommentsScreen(vm: AppViewModel, lib: Library) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (lib.export.comments.isEmpty()) item { Empty("No comments", "") }
             items(lib.export.comments) { c ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(Ag.s1).padding(14.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glass(RoundedCornerShape(14.dp)).padding(14.dp)) {
                     Text(c.text, style = Ag.body, color = Ag.text)
                     Spacer(Modifier.height(4.dp))
                     Text(listOfNotNull(c.mediaOwner?.let { "on @$it's post" }, Fmt.full(c.timeMs, c.dateText).ifBlank { null }).joinToString(" · "), style = Ag.micro, color = Ag.muted)
@@ -247,7 +247,7 @@ fun SettingsScreen(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureCha
             item { ToggleRow("Block screenshots", "Also hides Afterglow in recent apps.", secure) { secure = it; prefs.secureScreen = it; onSecureChanged() } }
             item { SectionHeader("Your export") }
             item {
-                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Ag.s1).padding(16.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(16.dp)) {
                     Text(lib.sourceName ?: "export.zip", style = Ag.bodyStrong, color = Ag.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (lib.importedAt != null) Text("Imported ${Fmt.full(lib.importedAt)}", style = Ag.micro, color = Ag.muted)
                     Spacer(Modifier.height(10.dp))
@@ -292,7 +292,7 @@ fun SettingsScreen(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureCha
             }
         },
         confirmButton = { TextButton(onClick = { chooseMe = false }) { Text("Close") } },
-        containerColor = Ag.s2,
+        containerColor = Ag.bgSolid,
     )
     if (confirmReimport) AlertDialog(
         onDismissRequest = { confirmReimport = false },
@@ -300,7 +300,7 @@ fun SettingsScreen(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureCha
         text = { Text("The new zip replaces what's in Afterglow now.", style = Ag.body) },
         confirmButton = { TextButton(onClick = { confirmReimport = false; pick() }) { Text("Choose zip") } },
         dismissButton = { TextButton(onClick = { confirmReimport = false }) { Text("Cancel") } },
-        containerColor = Ag.s2,
+        containerColor = Ag.bgSolid,
     )
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
@@ -308,7 +308,7 @@ fun SettingsScreen(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureCha
         text = { Text("Removes all imported messages, posts and media from this phone. Your zip file isn't touched.", style = Ag.body) },
         confirmButton = { TextButton(onClick = { confirmDelete = false; vm.deleteEverything() }) { Text("Delete", color = Ag.danger) } },
         dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
-        containerColor = Ag.s2,
+        containerColor = Ag.bgSolid,
     )
 }
 

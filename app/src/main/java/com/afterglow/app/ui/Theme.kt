@@ -15,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -31,29 +34,30 @@ import com.afterglow.app.media.VaultImage
 
 /** Design tokens. Everything on screen takes its colour, type and motion from here. */
 object Ag {
-    // Surfaces: true black canvas, then three raised tones.
-    val bg = Color(0xFF000000)
-    val s1 = Color(0xFF0E0E10)
-    val s2 = Color(0xFF17171A)
-    val s3 = Color(0xFF222226)
-    val line = Color(0xFF2A2A2E)
+    // Night sky: deep navy canvas; surfaces are frosted glass (translucent) so the sky glows through.
+    val bg = Color(0xFF040A17)
+    val bgSolid = Color(0xFF07112A)        // opaque navy for sheets and sticky bars
+    val s1 = Color(0x149CCBFF)              // glass
+    val s2 = Color(0x1F9CCBFF)              // glass, a bit denser
+    val s3 = Color(0xE0122142)              // floating panels (toasts, prompts): nearly opaque
+    val line = Color(0x2E5FD8FF)            // cyan hairline
 
     // Text
-    val text = Color(0xFFF4F4F5)
-    val muted = Color(0xFFA1A1AA)
-    val faint = Color(0xFF6E6E76)
+    val text = Color(0xFFEAF4FF)
+    val muted = Color(0xFF93A9C6)
+    val faint = Color(0xFF5E7392)
 
-    // Brand: ember → rose → violet ("afterglow")
-    val ember = Color(0xFFFFB067)
-    val rose = Color(0xFFFF5F8A)
-    val violet = Color(0xFF9D6BFF)
-    val link = Color(0xFFC9B2FF)
-    val danger = Color(0xFFFF6B6B)
+    // Light: cyan → azure → indigo
+    val ember = Color(0xFF6CF0FF)   // cyan (primary accent)
+    val rose = Color(0xFF2E9BFF)    // azure
+    val violet = Color(0xFF6A6CFF)  // indigo
+    val link = Color(0xFF8FE6FF)
+    val danger = Color(0xFFFF7A8A)
 
-    val glow = Brush.linearGradient(listOf(ember, rose, violet))
+    val glow = Brush.linearGradient(listOf(Color(0xFF39E1FF), Color(0xFF2E8BFF), Color(0xFF5B5CF6)))
     val glowSweep = Brush.sweepGradient(listOf(ember, rose, violet, ember))
-    val myBubble = Brush.linearGradient(listOf(Color(0xFFE5486F), Color(0xFF8E54FF)))
-    val theirBubble = Color(0xFF26262A)
+    val myBubble = Brush.linearGradient(listOf(Color(0xFF138FD8), Color(0xFF3B4FE0)))
+    val theirBubble = Color(0x269CCBFF)
 
     // Motion: Material "emphasized" curves.
     val emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -77,11 +81,11 @@ object Ag {
     /** Two related tones from a name, for avatars and post cards. Muted jewel tones, never neon. */
     fun tint(seed: String): Pair<Color, Color> {
         val palette = listOf(
-            Color(0xFF7A3E5C) to Color(0xFF2B1A3D), Color(0xFF8A4B2E) to Color(0xFF3A1E1B),
-            Color(0xFF34557A) to Color(0xFF16233D), Color(0xFF2F6B5E) to Color(0xFF12302B),
-            Color(0xFF6B4A8F) to Color(0xFF231A3D), Color(0xFF8C6A2E) to Color(0xFF3A2A14),
-            Color(0xFF7A3A3A) to Color(0xFF2E1616), Color(0xFF3E6A8C) to Color(0xFF1A2B3A),
-            Color(0xFF5C6B2F) to Color(0xFF242B14), Color(0xFF8A3F6E) to Color(0xFF3A1730),
+            Color(0xFF1D5C86) to Color(0xFF0B1F3E), Color(0xFF155E6E) to Color(0xFF07243A),
+            Color(0xFF2B3F8F) to Color(0xFF0E1638), Color(0xFF1B6F8A) to Color(0xFF0A2236),
+            Color(0xFF3A3F94) to Color(0xFF141838), Color(0xFF0F7A8C) to Color(0xFF062A33),
+            Color(0xFF26508F) to Color(0xFF0C1C3B), Color(0xFF41428A) to Color(0xFF17163A),
+            Color(0xFF1A6A7E) to Color(0xFF0B2433), Color(0xFF2F5A9E) to Color(0xFF101F42),
         )
         return palette[(seed.lowercase().hashCode() and 0x7fffffff) % palette.size]
     }
@@ -93,10 +97,10 @@ fun AfterglowTheme(content: @Composable () -> Unit) {
     fun TextStyle.f() = copy(fontFamily = Ag.font)
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Ag.rose, onPrimary = Color.White, secondary = Ag.ember, background = Ag.bg, onBackground = Ag.text,
+            primary = Ag.ember, onPrimary = Ag.bg, secondary = Ag.ember, background = Ag.bg, onBackground = Ag.text,
             surface = Ag.bg, onSurface = Ag.text, surfaceVariant = Ag.s2, onSurfaceVariant = Ag.muted,
             surfaceContainerLowest = Ag.bg, surfaceContainerLow = Ag.s1, surfaceContainer = Ag.s1,
-            surfaceContainerHigh = Ag.s2, surfaceContainerHighest = Ag.s3, outline = Ag.line, outlineVariant = Ag.line,
+            surfaceContainerHigh = Ag.bgSolid, surfaceContainerHighest = Ag.bgSolid, outline = Ag.line, outlineVariant = Ag.line,
             inverseSurface = Ag.text, inverseOnSurface = Ag.bg,
         ),
         typography = Typography(
@@ -119,7 +123,7 @@ fun Avatar(name: String, size: Dp, photoVault: String? = null, ring: Boolean = f
     ) {
         val (a, b) = Ag.tint(name)
         Box(
-            Modifier.size(inner).clip(CircleShape).background(Brush.linearGradient(listOf(a, b))),
+            Modifier.size(inner).clip(CircleShape).background(Brush.linearGradient(listOf(a, b))).border(0.5.dp, Ag.line, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(initials(name), color = Color.White.copy(alpha = 0.92f), fontFamily = Ag.font, fontWeight = FontWeight.SemiBold, fontSize = (inner.value * 0.38f).sp)
@@ -133,7 +137,7 @@ fun BrandMark(size: Dp) {
     Image(
         androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground), null,
         Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.28f))
-            .background(Brush.verticalGradient(listOf(Color(0xFF120E24), Color(0xFF3A1838), Color(0xFF8A3426)))),
+            .background(Brush.verticalGradient(listOf(Color(0xFF0A1A3A), Color(0xFF07112A), Color(0xFF0B2E4A)))),
     )
 }
 
@@ -144,4 +148,28 @@ fun initials(name: String): String {
         parts.size == 1 -> parts[0].take(1).uppercase()
         else -> (parts[0].take(1) + parts[1].take(1)).uppercase()
     }
+}
+
+/**
+ * The night-sky backdrop behind every screen: a deep navy gradient, two soft pools of light and a sparse,
+ * still field of stars. Drawn once into its own layer, so scrolling never repaints it.
+ */
+@Composable
+fun Backdrop(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Spacer(
+        modifier.fillMaxSize().graphicsLayer().drawWithCache {
+            val w = size.width; val h = size.height
+            val base = Brush.verticalGradient(listOf(Color(0xFF071634), Color(0xFF040A19), Color(0xFF02060F)))
+            val pool1 = Brush.radialGradient(listOf(Color(0x3326C8FF), Color.Transparent), center = androidx.compose.ui.geometry.Offset(w * 0.85f, h * 0.02f), radius = w * 0.95f)
+            val pool2 = Brush.radialGradient(listOf(Color(0x223A4BFF), Color.Transparent), center = androidx.compose.ui.geometry.Offset(w * 0.05f, h * 0.92f), radius = w * 0.9f)
+            val rnd = java.util.Random(11)
+            val stars = List(90) {
+                Triple(androidx.compose.ui.geometry.Offset(rnd.nextFloat() * w, rnd.nextFloat() * h), (0.5f + rnd.nextFloat() * 1.3f) * density, 0.10f + rnd.nextFloat() * 0.45f)
+            }
+            onDrawBehind {
+                drawRect(base); drawRect(pool1); drawRect(pool2)
+                stars.forEach { (o, r, a) -> drawCircle(Color(0xFFCDEFFF).copy(alpha = a), r, o) }
+            }
+        },
+    )
 }

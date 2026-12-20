@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -101,7 +102,7 @@ fun Embed(post: PostRef, modifier: Modifier = Modifier, onNavigate: (String) -> 
 /** Same shape as Instagram's embed card: header, media block, footer lines. */
 @Composable
 fun EmbedSkeleton(kind: PostKind, modifier: Modifier = Modifier) {
-    Column(modifier.background(Ag.s1).padding(12.dp)) {
+    Column(modifier.background(Color(0xFF0B1834)).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(32.dp).clip(CircleShape).shimmer())
             Spacer(Modifier.width(10.dp))
@@ -121,7 +122,7 @@ fun EmbedSkeleton(kind: PostKind, modifier: Modifier = Modifier) {
 
 @Composable
 private fun EmbedProblem(message: String, modifier: Modifier, onOpenOutside: () -> Unit, onRetry: (() -> Unit)?) {
-    Column(modifier.background(Ag.s1).padding(24.dp).wrapContentHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(modifier.background(Color(0xFF0B1834)).padding(24.dp).wrapContentHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Rounded.CloudOff, null, tint = Ag.muted, modifier = Modifier.size(36.dp))
         Spacer(Modifier.height(12.dp))
         Text(message, style = Ag.small, color = Ag.muted, textAlign = TextAlign.Center)
@@ -135,10 +136,11 @@ private fun EmbedProblem(message: String, modifier: Modifier, onOpenOutside: () 
 
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, primary: Boolean = false, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
     Box(
-        modifier.height(38.dp).clip(RoundedCornerShape(10.dp))
-            .then(if (primary) Modifier.background(Ag.glow) else Modifier.background(Ag.s3))
+        modifier.height(40.dp)
+            .then(if (primary) Modifier.cyanGlow(shape).clip(shape).background(Ag.glow) else Modifier.glass(shape))
             .pressable(onClick = onClick).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = Ag.small.semibold, color = Ag.text, maxLines = 1) }
+    ) { Text(text, style = Ag.small.semibold, color = if (primary) Color.White else Ag.text, maxLines = 1) }
 }

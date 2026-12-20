@@ -176,7 +176,7 @@ fun ThreadScreen(vm: AppViewModel, lib: Library, r: Route.Thread) {
 
     Column(Modifier.fillMaxSize().imePadding()) {
         if (searching) {
-            Row(Modifier.fillMaxWidth().background(Ag.bg).statusBarsPadding().height(58.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().height(58.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.Rounded.Close, "Close search") { searching = false; q = ""; focus = null }
                 SearchField(q, { q = it; hitPos = 0 }, "Search in chat", Modifier.weight(1f))
                 Text(if (hits.isEmpty()) "0" else "${hitPos + 1}/${hits.size}", style = Ag.micro, color = Ag.muted, modifier = Modifier.padding(horizontal = 6.dp))
@@ -244,7 +244,7 @@ fun ThreadScreen(vm: AppViewModel, lib: Library, r: Route.Thread) {
             }
         }
         Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Box(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).border(0.5.dp, Ag.line, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.fillMaxWidth().height(44.dp).glass(RoundedCornerShape(22.dp)).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
                 Text("Archived chat · read only", style = Ag.small, color = Ag.faint)
             }
         }
@@ -271,7 +271,7 @@ private fun MessageRow(
     val shape: Shape = if (mine) RoundedCornerShape(big, if (joinedAbove) small else big, if (joinedBelow) small else big, big)
     else RoundedCornerShape(if (joinedAbove) small else big, big, big, if (joinedBelow) small else big)
     Row(
-        Modifier.fillMaxWidth().background(if (highlighted) Ag.rose.copy(alpha = 0.14f) else Color.Transparent)
+        Modifier.fillMaxWidth().background(if (highlighted) Ag.ember.copy(alpha = 0.12f) else Color.Transparent)
             .padding(start = 10.dp, end = 12.dp, top = 1.dp, bottom = if (joinedBelow) 1.dp else 5.dp),
         horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom,
@@ -354,7 +354,7 @@ private fun ChatVideo(vm: AppViewModel, info: MediaInfo, ext: String) {
     var play by remember { mutableStateOf(false) }
     val aspect = if (info.aspect > 0f) info.aspect.coerceIn(0.5f, 2f) else 0.5625f
     val w = if (aspect >= 1f) 250.dp else (250 * aspect).coerceAtLeast(150f).dp
-    Box(Modifier.padding(vertical = 1.dp).width(w).aspectRatio(aspect).clip(RoundedCornerShape(18.dp)).background(Ag.s2).pressable(scaleDown = 0.98f) { play = !play }) {
+    Box(Modifier.padding(vertical = 1.dp).width(w).aspectRatio(aspect).glass(RoundedCornerShape(18.dp)).pressable(scaleDown = 0.98f) { play = !play }) {
         AsyncImage(com.afterglow.app.media.VaultFrame(info.vault, ext), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         if (play) VaultVideo(vm.store.vault, info.vault, ext, Modifier.fillMaxSize())
         else Box(Modifier.align(Alignment.Center).size(46.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
@@ -373,7 +373,7 @@ private fun Missing(shape: Shape) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChatInfo(vm: AppViewModel, lib: Library, t: ChatThread, photos: List<String>, onJumpStart: () -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Ag.s1) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Ag.bgSolid) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 20.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(t.title, 72.dp)

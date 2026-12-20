@@ -153,7 +153,7 @@ fun SavedBrowser(
         LazyColumn(state = state, modifier = Modifier.fillMaxSize().testTag("savedGrid"), contentPadding = PaddingValues(bottom = 32.dp)) {
             header()
             stickyHeader(key = "filters") {
-                Column(Modifier.fillMaxWidth().background(Ag.bg)) {
+                Column(Modifier.fillMaxWidth().background(Color(0xF0050C1C))) {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${Fmt.count(filtered.size)} ${if (filtered.size == 1) "post" else "posts"}", style = Ag.small.semibold, color = Ag.muted, modifier = Modifier.weight(1f))
                         IconBtn(Icons.Rounded.Search, "Search saved", tint = if (searching) Ag.rose else Ag.text, size = 22) { searching = !searching; if (!searching) query = "" }
@@ -244,8 +244,8 @@ fun ProfileTab(vm: AppViewModel, lib: Library) {
                 listOf(Icons.Rounded.Bookmark to "Saved", Icons.Rounded.CollectionsBookmark to "Collections", Icons.Rounded.AutoStories to "Stories")
                     .forEachIndexed { i, (icon, label) ->
                         Column(Modifier.weight(1f).pressable(scaleDown = 0.95f) { section = i }.testTag("section_$label"), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(icon, label, tint = if (section == i) Ag.text else Ag.faint, modifier = Modifier.padding(vertical = 10.dp).size(24.dp))
-                            Box(Modifier.fillMaxWidth().height(1.dp).background(if (section == i) Ag.text else Ag.line))
+                            Icon(icon, label, tint = if (section == i) Ag.ember else Ag.faint, modifier = Modifier.padding(vertical = 10.dp).size(24.dp))
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(if (section == i) Ag.ember else Ag.line))
                         }
                     }
             }
@@ -262,7 +262,7 @@ fun ProfileTab(vm: AppViewModel, lib: Library) {
                         row.getOrNull(c)?.let { col ->
                             val posts = col.itemUrls.map(lib::post)
                             Column(Modifier.pressable { vm.push(Route.Grid(col.name, posts)) }) {
-                                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)).background(Ag.s1)) {
+                                Box(Modifier.fillMaxWidth().aspectRatio(1f).glass(RoundedCornerShape(14.dp))) {
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         posts.take(4).chunked(2).forEach { r ->
                                             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {

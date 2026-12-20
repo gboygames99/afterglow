@@ -90,8 +90,8 @@ fun Tabs(vm: AppViewModel, lib: Library, tab: Tab) {
 
 @Composable
 private fun BottomBar(vm: AppViewModel, lib: Library, tab: Tab) {
-    Column(Modifier.fillMaxWidth().background(Ag.bg).navigationBarsPadding()) {
-        HorizontalDivider(color = Ag.line.copy(alpha = 0.6f), thickness = 0.5.dp)
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xCC07112A), Color(0xF2040A17)))).navigationBarsPadding()) {
+        HorizontalDivider(color = Ag.line, thickness = 0.5.dp)
         Row(Modifier.fillMaxWidth().height(54.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
             @Composable
             fun item(t: Tab, on: ImageVector, off: ImageVector, label: String, badge: Int = 0) {
@@ -100,7 +100,8 @@ private fun BottomBar(vm: AppViewModel, lib: Library, tab: Tab) {
                         .semantics { contentDescription = label },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(if (tab == t) on else off, null, tint = Ag.text, modifier = Modifier.size(27.dp))
+                    Icon(if (tab == t) on else off, null, tint = if (tab == t) Ag.ember else Ag.muted, modifier = Modifier.size(27.dp))
+                    if (tab == t) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).size(4.dp).cyanGlow(CircleShape, 6.dp).clip(CircleShape).background(Ag.ember))
                     if (badge > 0) Box(
                         Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 6.dp).clip(RoundedCornerShape(9.dp)).background(Ag.rose)
                             .padding(horizontal = 5.dp, vertical = 1.dp),
@@ -118,7 +119,7 @@ private fun BottomBar(vm: AppViewModel, lib: Library, tab: Tab) {
             ) {
                 Avatar(
                     lib.export.profile.username ?: "me", 28.dp, lib.export.profile.photo?.path?.let { lib.media[it]?.vault },
-                    modifier = if (tab == Tab.Profile) Modifier.border(2.dp, Ag.text, CircleShape).padding(2.dp) else Modifier,
+                    modifier = if (tab == Tab.Profile) Modifier.border(2.dp, Ag.ember, CircleShape).padding(2.dp) else Modifier,
                 )
             }
         }
@@ -218,7 +219,7 @@ private fun HomeTab(vm: AppViewModel, lib: Library) {
         }
         item(key = "foot") {
             Row(
-                Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(16.dp)).background(Ag.s1).pressable { vm.push(Route.Activity) }.padding(16.dp),
+                Modifier.fillMaxWidth().padding(16.dp).glass(RoundedCornerShape(16.dp)).pressable { vm.push(Route.Activity) }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.History, null, tint = Ag.ember)

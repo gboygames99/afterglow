@@ -76,7 +76,7 @@ fun PostViewer(vm: AppViewModel, lib: Library, posts: List<PostRef>, start: Int,
     if (inTab) LaunchedEffect(Unit) {
         vm.reselect.filter { it == Tab.Reels }.collect { if (pager.currentPage > 6) pager.scrollToPage(3); pager.animateScrollToPage(0) }
     }
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(Modifier.fillMaxSize()) {
         VerticalPager(
             state = pager, beyondViewportPageCount = 1, key = { posts[it].url }, modifier = Modifier.fillMaxSize().testTag("viewer"),
         ) { i ->
@@ -93,7 +93,7 @@ fun PostViewer(vm: AppViewModel, lib: Library, posts: List<PostRef>, start: Int,
         }
         // Top bar floats over the pager.
         Row(
-            Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.0f))))
+            Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF040A17), Color.Transparent)))
                 .statusBarsPadding().height(56.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -116,7 +116,7 @@ fun PostViewer(vm: AppViewModel, lib: Library, posts: List<PostRef>, start: Int,
 @Composable
 private fun PostInfo(lib: Library, p: PostRef, modifier: Modifier, onDetails: () -> Unit) {
     Column(
-        modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f), Color.Black)))
+        modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9040A17), Color(0xFF040A17))))
             .padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 14.dp).pressable(scaleDown = 0.995f, onClick = onDetails),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,7 +143,7 @@ private fun PostInfo(lib: Library, p: PostRef, modifier: Modifier, onDetails: ()
 fun PostDetails(vm: AppViewModel, lib: Library, p: PostRef, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Ag.s1, dragHandle = {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Ag.bgSolid, dragHandle = {
         Box(Modifier.padding(vertical = 10.dp).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(Ag.line))
     }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp)) {
@@ -172,7 +172,7 @@ fun PostDetails(vm: AppViewModel, lib: Library, p: PostRef, onDismiss: () -> Uni
                 Spacer(Modifier.height(12.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     p.hashtags.forEach { t ->
-                        Text(t, style = Ag.small.semibold, color = Ag.link, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Ag.s2).padding(horizontal = 10.dp, vertical = 5.dp))
+                        Text(t, style = Ag.small.semibold, color = Ag.link, modifier = Modifier.glass(RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 5.dp))
                     }
                 }
             }
@@ -193,7 +193,7 @@ fun PostDetails(vm: AppViewModel, lib: Library, p: PostRef, onDismiss: () -> Uni
 
 @Composable
 private fun Action(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Ag.s2).pressable(onClick = onClick).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.glass(RoundedCornerShape(14.dp)).pressable(onClick = onClick).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, label, tint = Ag.text, modifier = Modifier.size(22.dp))
         Spacer(Modifier.height(6.dp))
         Text(label, style = Ag.micro, color = Ag.text, maxLines = 1)
