@@ -319,8 +319,9 @@ fun ChatStoryPanel(lib: Library, t: com.afterglow.core.ChatThread, onPickDate: (
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(20.dp)).padding(18.dp)) {
         Text("YOUR STORY TOGETHER", style = Ag.micro.copy(letterSpacing = 1.4.sp), color = Ag.ember)
         Spacer(Modifier.height(10.dp))
-        if (c.first != null && c.last != null) {
-            Text("${c.first.format(dayFmt)} → ${c.last.format(dayFmt)}", style = Ag.heading, color = Ag.text)
+        val f = c.first; val l = c.last
+        if (f != null && l != null) {
+            Text("${f.format(dayFmt)} → ${l.format(dayFmt)}", style = Ag.heading, color = Ag.text)
             Text("${Fmt.count(c.activeDays)} days with messages", style = Ag.small, color = Ag.muted)
         }
         if (c.months.size >= 2) {
