@@ -1,0 +1,300 @@
+12-28 16:33:57.780   517   546 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 30924ms for other
+12-28 16:33:57.780   517   546 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 40924ms for other
+12-28 16:33:57.780   517   546 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 50924ms for other
+12-28 16:33:57.780   517   546 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 60924ms for other
+12-28 16:33:57.801  1701  2685 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-28 16:33:57.801  1701  2685 W YouTubeMusic: Caused by: efc
+12-28 16:33:57.878  1701  2685 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-28 16:33:57.878  1701  2685 W YouTubeMusic: Caused by: efc
+12-28 16:33:59.601  1701  2685 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-28 16:33:59.601  1701  2685 W YouTubeMusic: Caused by: efc
+12-28 16:34:03.058  5433  5658 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:03.867  5441  5561 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:04.571   336   336 I Zygote  : Process 4177 exited due to signal 9 (Killed)
+12-28 16:34:04.573   517  2661 I ActivityManager: Process com.google.android.gms.ui (pid 4177) has died: fg  SVC 
+12-28 16:34:04.584   517  2661 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
+12-28 16:34:04.990  5433  5626 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-28 16:34:05.024  5433  5626 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-28 16:34:06.456  5433  5626 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-28 16:34:06.456  5433  5626 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-28 16:34:13.669   517   530 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-28 16:34:13.671   159   167 E keystore2: Caused by:
+12-28 16:34:13.677  5441  5777 W RecoverableKeyStoreGms: Caused by: android.os.ServiceSpecificException: Failed to import secret key. (code 22)
+12-28 16:34:15.866  5441  5564 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+12-28 16:34:17.103  5433  5825 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-28 16:34:17.119  5433  5825 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-28 16:34:23.012  5433  5846 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:28.464  5433  5846 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:28.569  5433  5783 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:28.647  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:29.583  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:29.758  5433  5969 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:29.951  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.020  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.063  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.073  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.109  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.151  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.165  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.182  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.200  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.209  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.223  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.248  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.266  5433  5950 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.301  5433  5950 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.335  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.357  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.385  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.427  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.439  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.444  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.462  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.490  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.496  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.545  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.548  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.602  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.621  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.636  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.666  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.676  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.701  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.718  5433  5783 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.751  5433  5783 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.789  5433  5783 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:30.795  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:33.893  5433  5783 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:33.900  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:33.975  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.027  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.064  5433  5950 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.107  5433  5950 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.124  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.147  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.153  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.164  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.186  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.206  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.211  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.261  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.278  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.287  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.291  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.295  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.300  5433  5783 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.303  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.319  5433  5990 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.339  5433  5990 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.354  5433  5990 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.360  5433  5990 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.381  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:34.386  5433  5950 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.323  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.335  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.363  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.386  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.400  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.458  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.466  5433  5988 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.485  5433  5988 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.511  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.521  5433  5784 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.538  5433  5952 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.548  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.557  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.573  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.591  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.598  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.603  5433  5988 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.605  5433  5988 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.612  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.630  5433  5784 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.644  5433  5957 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.649  5433  5784 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.665  5433  5957 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.688  5433  5957 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.718  5433  5957 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.762  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.805  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.814  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.836  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.854  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.861  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.883  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.895  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.914  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.921  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.930  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.964  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.982  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:37.991  5433  5949 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.011  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.021  5433  5969 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.163  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.198  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.207  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.232  5433  5953 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.237  5433  5950 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.254  5433  5950 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.281  5433  5950 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.306  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.326  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.347  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.356  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.383  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.407  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.420  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.431  5433  5990 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.446  5433  5990 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.467  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.481  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.487  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.497  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.511  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.526  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.529  5433  5784 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.532  5433  5784 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.547  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.554  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.558  5433  5784 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.566  5433  5784 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.572  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.576  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.580  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.586  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.596  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.600  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.604  5433  5954 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.608  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.612  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.616  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.620  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.624  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.628  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.631  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.635  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.646  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.656  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.661  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.666  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.670  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.673  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.679  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.683  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.686  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.690  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.697  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.703  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.707  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.716  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.722  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.729  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.734  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.739  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.743  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.748  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.754  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.762  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.767  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.774  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.778  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.782  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.786  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.790  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.799  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.805  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.812  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.818  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.824  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.829  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.835  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.854  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.862  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.870  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.892  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.904  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.915  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.921  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.927  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.932  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.941  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.946  5433  5948 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.951  5433  5956 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.955  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.960  5433  5784 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.964  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.968  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.972  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.979  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.984  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.989  5433  5926 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.993  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:38.997  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:39.005  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:39.009  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:39.014  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:39.018  5433  5955 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:39.024  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:39.053  5433  5947 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:34:39.744  4788  4806 W AfterglowPerf: rewind_ok=true
+12-28 16:34:42.401  1707  1707 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-28 16:34:42.401  1707  1707 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-28 16:34:42.475  1707  1707 W A       : Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@ec67af9)
+12-28 16:34:54.844  4788  4806 W AfterglowPerf: transfer_keys=yN219e5x419/, yN213a6x418/, yN20x67x417/, yN20r28x416/ distinct_and_counted=true
+12-28 16:34:56.945  4788  4806 W AfterglowPerf: transfer_resume_continues=true
+12-28 16:35:15.161  5433  5622 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-28 16:35:15.161  5433  5622 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-28 16:35:15.325  4788  4806 W AfterglowPerf: saved_grid_fling: frames=92 total(p50=331.1 p90=424.2 p99=474.8) >16ms=100%
+12-28 16:35:15.325  4788  4806 W AfterglowPerf:    ui-thread: p50=7.4 p90=24.3 p99=103.8 max=141.7 over16=21%
+12-28 16:35:17.192  4788  4806 W AfterglowPerf:    scroller_grabbable=true
+12-28 16:35:23.294  4788  4806 W AfterglowPerf: fast_scroll_reached_deep_posts=true
+12-28 16:35:26.978  4788  4806 W AfterglowPerf: first_embed_ready_ms=1673 (includes first WebView start)
+12-28 16:35:29.874  4788  4806 W AfterglowPerf:    swipe 1: embed visible after 168ms ok=true
+12-28 16:35:32.461  4788  4806 W AfterglowPerf:    swipe 2: embed visible after 151ms ok=true
+12-28 16:35:35.387  4788  4806 W AfterglowPerf:    swipe 3: embed visible after 371ms ok=true
+12-28 16:35:38.410  4788  4806 W AfterglowPerf:    swipe 4: embed visible after 759ms ok=true
+12-28 16:35:41.084  4788  4806 W AfterglowPerf:    swipe 5: embed visible after 588ms ok=true
+12-28 16:35:42.184  4788  4806 W AfterglowPerf: viewer_swipes: frames=63 total(p50=318.8 p90=418.6 p99=456.3) >16ms=100%
+12-28 16:35:42.185  4788  4806 W AfterglowPerf:    ui-thread: p50=6.7 p90=35.0 p99=122.9 max=149.4 over16=17%
+12-28 16:35:51.892  4788  4806 W AfterglowPerf: inbox_scroll: frames=39 total(p50=307.3 p90=385.7 p99=400.2) >16ms=100%
+12-28 16:35:51.893  4788  4806 W AfterglowPerf:    ui-thread: p50=9.0 p90=25.8 p99=32.3 max=139.8 over16=23%
+12-28 16:35:57.452  1701  2685 W YouTubeMusic: Caused by: efd
+12-28 16:35:57.452  1701  2685 W YouTubeMusic: Caused by: biqk: Exception in CronetUrlRequest: net::ERR_CONNECTION_CLOSED, ErrorCode=5, InternalErrorCode=-100, Retryable=true
+12-28 16:35:58.915  4788  4806 W AfterglowPerf: open_big_thread_ms=924
+12-28 16:36:04.891  1701  2685 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-28 16:36:04.891  1701  2685 W YouTubeMusic: Caused by: efc
+12-28 16:36:14.506  4788  4806 W AfterglowPerf: thread_fling_4000_msgs: frames=102 total(p50=266.8 p90=370.7 p99=452.8) >16ms=100%
+12-28 16:36:14.506  4788  4806 W AfterglowPerf:    ui-thread: p50=9.6 p90=26.3 p99=79.1 max=89.3 over16=25%
+12-28 16:36:16.445  4788  4806 W AfterglowPerf:    scroller_grabbable=true
+12-28 16:36:29.693  4788  4806 W AfterglowPerf: still_in_thread_after_sheet=true
+12-28 16:36:31.117  4788  4806 W AfterglowPerf: photo_bubbles_visible=1
+12-28 16:36:56.523  4788  4806 W AfterglowPerf: reels_swipes: frames=31 total(p50=338.6 p90=450.2 p99=456.7) >16ms=100%
+12-28 16:36:56.523  4788  4806 W AfterglowPerf:    ui-thread: p50=4.4 p90=15.2 p99=35.0 max=67.9 over16=10%
+12-28 16:36:59.146  1707  1707 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-28 16:36:59.146  1707  1707 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-28 16:37:19.220  5433  6236 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:37:19.279  5433  6236 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-28 16:37:19.519  5433  5506 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-28 16:37:19.519  5433  5506 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-28 16:37:19.668   133   133 I lowmemorykiller: lmkd data connection established
+12-28 16:37:19.701   133   133 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-28 16:37:19.701   133   133 I lowmemorykiller: Properties reinitilized
+12-28 16:37:19.701  6252  6252 I lowmemorykiller: lmkd updated properties successfully
+12-28 16:37:19.701   133   133 I lowmemorykiller: lmkd data connection dropped
+12-28 16:37:19.701   133   133 I lowmemorykiller: closing lmkd data connection
+12-28 16:37:25.891  4788  4806 E TestRunner: 	at com.afterglow.app.FlowTest.waitText(FlowTest.kt:138)
+12-28 16:37:25.891  4788  4806 E TestRunner: 	at com.afterglow.app.FlowTest.waitText$default(FlowTest.kt:137)
+12-28 16:37:25.891  4788  4806 E TestRunner: 	at com.afterglow.app.FlowTest.fullFlow(FlowTest.kt:324)
+12-28 16:37:26.643  1707  1707 W A       : Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@ec67af9)
+12-28 16:37:27.066   517   588 I ActivityManager: Killing 4788:com.afterglow.app/u0a192 (adj 0): stop com.afterglow.app due to finished inst
+12-28 16:37:27.067   517   588 I ActivityManager: Killing 4956:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-28 16:37:27.071   517   588 W ActivityTaskManager: Force removing ActivityRecord{e441f63 u0 com.afterglow.app/.MainActivity t8 f}}: app died, no saved state
+12-28 16:37:27.123  4775  4775 I AndroidRuntime: VM exiting with result code 0.
+12-28 16:37:27.183   336   336 I Zygote  : Process 4788 exited due to signal 9 (Killed)
+12-28 16:37:27.372     0     0 I binder  : undelivered transaction 734402, process died.
+12-28 16:37:27.373     0     0 I binder  : undelivered transaction 734446, process died.
+12-28 16:37:27.412     0     0 I binder  : undelivered transaction 734382, process died.
+12-28 16:37:27.413     0     0 I binder  : undelivered transaction 734383, process died.
+12-28 16:37:27.415     0     0 I binder  : undelivered transaction 734384, process died.
+12-28 16:37:27.243   993   993 I Zygote  : Process 4956 exited due to signal 9 (Killed)

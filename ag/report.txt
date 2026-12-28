@@ -1,0 +1,48 @@
+zip_build_ms=383 size_kb=616
+   import phase 'Copying your export' 1ms
+   import phase 'Reading pages' 4ms
+   import phase 'Reading Header' 10ms
+   import phase 'Reading Profile' 10ms
+   import phase 'Reading Messages' 768ms
+   import phase 'Reading Saved posts' 123ms
+   import phase 'Reading Collections' 8ms
+   import phase 'Reading Saved music' 37ms
+   import phase 'Reading Liked posts' 3ms
+   import phase 'Reading Stories' 4ms
+   import phase 'Reading History' 193ms
+   import phase 'Reading Connections' 45ms
+   import phase 'Reading Searches' 1ms
+   import phase 'Reading Comments' 1ms
+   import phase 'Reading Profile photos' 0ms
+   import phase 'Reading Other media' 5ms
+   import phase 'Saving' 324ms
+   import phase 'Encrypting media' 375ms
+import_ms=1912
+launch_to_home_ms=4547
+home_scroll: frames=65 total(p50=439.0 p90=533.5 p99=650.2) >16ms=100%
+   ui-thread: p50=4.7 p90=39.8 p99=123.2 max=131.4 over16=25%
+rewind_ok=true
+transfer_keys=yN219e5x419/, yN213a6x418/, yN20x67x417/, yN20r28x416/ distinct_and_counted=true
+transfer_resume_continues=true
+saved_grid_fling: frames=92 total(p50=331.1 p90=424.2 p99=474.8) >16ms=100%
+   ui-thread: p50=7.4 p90=24.3 p99=103.8 max=141.7 over16=21%
+   scroller_grabbable=true
+fast_scroll_reached_deep_posts=true
+first_embed_ready_ms=1673 (includes first WebView start)
+   swipe 1: embed visible after 168ms ok=true
+   swipe 2: embed visible after 151ms ok=true
+   swipe 3: embed visible after 371ms ok=true
+   swipe 4: embed visible after 759ms ok=true
+   swipe 5: embed visible after 588ms ok=true
+viewer_swipes: frames=63 total(p50=318.8 p90=418.6 p99=456.3) >16ms=100%
+   ui-thread: p50=6.7 p90=35.0 p99=122.9 max=149.4 over16=17%
+inbox_scroll: frames=39 total(p50=307.3 p90=385.7 p99=400.2) >16ms=100%
+   ui-thread: p50=9.0 p90=25.8 p99=32.3 max=139.8 over16=23%
+open_big_thread_ms=924
+thread_fling_4000_msgs: frames=102 total(p50=266.8 p90=370.7 p99=452.8) >16ms=100%
+   ui-thread: p50=9.6 p90=26.3 p99=79.1 max=89.3 over16=25%
+   scroller_grabbable=true
+still_in_thread_after_sheet=true
+photo_bubbles_visible=1
+reels_swipes: frames=31 total(p50=338.6 p90=450.2 p99=456.7) >16ms=100%
+   ui-thread: p50=4.4 p90=15.2 p99=35.0 max=67.9 over16=10%
