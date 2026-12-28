@@ -15,8 +15,8 @@ Pick the zip once; Afterglow reads it on the phone and stores it encrypted. Noth
   words and emoji, what you saved and from whom. Worked out on the phone.
 - **Your story together** – in each chat's details: first and last message, an activity graph by month, longest daily
   streak and quiet spell, who writes more and typical reply times, and **Jump to a date**.
-- **Updates** – Settings → Check for updates downloads the newest signed release from this repository, checks its
-  checksum and signing certificate, and installs it.
+- **Updates** – Settings → Check for updates tells you when a newer release is out and opens its page here on
+  GitHub. Afterglow never downloads or installs APKs itself (it has no install permission).
 
 **How posts appear.** The export only holds a link, caption and owner for each saved post. Afterglow shows the
 picture or video through Instagram's official public embed page, loaded live and never saved. Optionally you can

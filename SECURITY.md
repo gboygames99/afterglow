@@ -5,7 +5,7 @@
   with AES-256-GCM. Both keys exist only wrapped by a non-exportable Android Keystore key, so uninstalling makes leftovers unreadable.
 - Videos and voice notes are decrypted to private cache only while playing; cleared on exit.
 - Network: HTTPS only, system certificate authorities only. Used only for Instagram's embed/sign-in pages, and for api.github.com / github.com when you tap Check for updates (nothing about your export is sent).
-- Updates: the APK is installed only if its SHA-256 matches the release's SHA256.txt, it's the same app and newer, and it's signed with the pinned Afterglow certificate (SHA-256 88:66:18:AB:…:75:DA). Android also refuses an update signed with a different key.
+- Updates: the app only reads the latest release's version number and opens the release page in the browser. It does not download or install APKs and does not hold REQUEST_INSTALL_PACKAGES. Android refuses any update signed with a different key (certificate SHA-256 88:66:18:AB:…:75:DA).
 - Rewind and chat stories are computed on the phone from the imported export; nothing leaves the device.
   WebViews have no file access and no JavaScript bridge; links to other sites open in your browser.
 - Sign-in uses Instagram's own login page; Afterglow doesn't read or store credentials. Settings → Sign out clears cookies.

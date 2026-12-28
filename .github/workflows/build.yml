@@ -58,6 +58,11 @@ jobs:
           APK=app/build/outputs/apk/release/app-release.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --verbose --print-certs "$APK"
+          # Guardrail: refuse to publish if the APK asks for permissions that Play Protect treats as high risk.
+          "$BT/aapt2" dump permissions "$APK" | tee perms.txt
+          if grep -E "REQUEST_INSTALL_PACKAGES|READ_SMS|RECEIVE_SMS|SEND_SMS|BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|QUERY_ALL_PACKAGES|SYSTEM_ALERT_WINDOW|READ_CONTACTS|ACCESS_FINE_LOCATION|RECORD_AUDIO|CAMERA" perms.txt; then
+            echo "::error::High-risk permission in the APK; not publishing."; exit 1
+          fi
           ls -la "$APK"
           sha256sum "$APK" | tee app/build/outputs/apk/release/SHA256.txt
 

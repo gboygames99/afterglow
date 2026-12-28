@@ -320,34 +320,23 @@ fun SettingsScreen(vm: AppViewModel, lib: Library, pick: () -> Unit, onSecureCha
 private fun UpdateRow(vm: AppViewModel) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val st by vm.update.collectAsState()
-    val failed by com.afterglow.app.update.UpdateEvents.failed.collectAsState()
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(16.dp)) {
         Text("Afterglow ${BuildConfig.VERSION_NAME}", style = Ag.bodyStrong, color = Ag.text)
         val line = when (val s = st) {
-            AppViewModel.UpdateState.Idle -> failed
+            AppViewModel.UpdateState.Idle -> null
             AppViewModel.UpdateState.Checking -> "Checking…"
             AppViewModel.UpdateState.UpToDate -> "You have the newest version."
-            is AppViewModel.UpdateState.Available -> "Version ${s.a.versionName} is available."
-            is AppViewModel.UpdateState.Downloading -> "Downloading ${(s.progress * 100).toInt()}%…"
+            is AppViewModel.UpdateState.Available -> "Version ${s.a.versionName} is available. It opens on GitHub; download the APK there and open it to update."
             is AppViewModel.UpdateState.Error -> s.message
         }
-        line?.let { Text(it, style = Ag.small, color = if (st is AppViewModel.UpdateState.Error || (st == AppViewModel.UpdateState.Idle && failed != null)) Ag.danger else Ag.muted) }
+        line?.let { Text(it, style = Ag.small, color = if (st is AppViewModel.UpdateState.Error) Ag.danger else Ag.muted) }
         Spacer(Modifier.height(12.dp))
         when (val s = st) {
-            is AppViewModel.UpdateState.Available -> PillButton("Download and install", Modifier.fillMaxWidth().testTag("installUpdate"), primary = true) {
-                com.afterglow.app.update.UpdateEvents.failed.value = null
-                if (!com.afterglow.app.update.Updater.canInstall(ctx)) {
-                    vm.toast.value = "Allow Afterglow to install updates, then tap again"
-                    runCatching {
-                        ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + ctx.packageName)))
-                    }
-                } else vm.installUpdate(s.a)
+            is AppViewModel.UpdateState.Available -> PillButton("Get version ${s.a.versionName}", Modifier.fillMaxWidth().testTag("getUpdate"), primary = true) {
+                runCatching { com.afterglow.app.update.Updater.openReleasePage(ctx, s.a) }
             }
-            is AppViewModel.UpdateState.Downloading, AppViewModel.UpdateState.Checking -> Unit
-            else -> PillButton("Check for updates", Modifier.fillMaxWidth().testTag("checkUpdate")) {
-                com.afterglow.app.update.UpdateEvents.failed.value = null
-                vm.checkForUpdate()
-            }
+            AppViewModel.UpdateState.Checking -> Unit
+            else -> PillButton("Check for updates", Modifier.fillMaxWidth().testTag("checkUpdate")) { vm.checkForUpdate() }
         }
     }
 }

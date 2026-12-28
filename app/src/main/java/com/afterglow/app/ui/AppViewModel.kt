@@ -62,7 +62,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         data object Checking : UpdateState
         data object UpToDate : UpdateState
         data class Available(val a: com.afterglow.app.update.Updater.Available) : UpdateState
-        data class Downloading(val a: com.afterglow.app.update.Updater.Available, val progress: Float) : UpdateState
         data class Error(val message: String) : UpdateState
     }
     val update = MutableStateFlow<UpdateState>(UpdateState.Idle)
@@ -73,18 +72,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             com.afterglow.app.update.Updater.check(getApplication())?.let { UpdateState.Available(it) } ?: UpdateState.UpToDate
         } catch (e: Exception) {
             UpdateState.Error(if (e is java.io.IOException) "Couldn't connect. Check your internet connection." else e.message ?: "Couldn't check for updates.")
-        }
-    }
-
-    fun installUpdate(a: com.afterglow.app.update.Updater.Available) = viewModelScope.launch {
-        val ctx = getApplication<Application>()
-        try {
-            update.value = UpdateState.Downloading(a, 0f)
-            val apk = com.afterglow.app.update.Updater.download(ctx, a) { p -> update.value = UpdateState.Downloading(a, p) }
-            update.value = UpdateState.Available(a)
-            com.afterglow.app.update.Updater.install(ctx, apk)
-        } catch (e: Exception) {
-            update.value = UpdateState.Error(if (e is java.io.IOException) "The download was interrupted. Try again." else e.message ?: "The update failed.")
         }
     }
 
