@@ -166,6 +166,7 @@ private fun HomeTab(vm: AppViewModel, lib: Library) {
                 }
             }
         }
+        item(key = "rewind") { Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) { RewindCard(vm, lib) } }
         if (lib.saved.isNotEmpty()) item(key = "transfer") { Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { TransferCard(vm, lib) } }
         if (memories.isNotEmpty()) {
             item(key = "otd") { SectionHeader("On this day") }

@@ -38,6 +38,7 @@ sealed interface Route {
     data object Settings : Route
     data object SignIn : Route
     data object Transfer : Route
+    data object Rewind : Route
     data class TransferWeb(val keys: List<String>, val scopeLabel: String) : Route
 }
 
@@ -54,6 +55,38 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Tapping the tab you're already on scrolls it back to the top. */
     val reselect = kotlinx.coroutines.flow.MutableSharedFlow<Tab>(extraBufferCapacity = 4)
+
+    // ---------- in-app updates (only when asked) ----------
+    sealed interface UpdateState {
+        data object Idle : UpdateState
+        data object Checking : UpdateState
+        data object UpToDate : UpdateState
+        data class Available(val a: com.afterglow.app.update.Updater.Available) : UpdateState
+        data class Downloading(val a: com.afterglow.app.update.Updater.Available, val progress: Float) : UpdateState
+        data class Error(val message: String) : UpdateState
+    }
+    val update = MutableStateFlow<UpdateState>(UpdateState.Idle)
+
+    fun checkForUpdate() = viewModelScope.launch {
+        update.value = UpdateState.Checking
+        update.value = try {
+            com.afterglow.app.update.Updater.check(getApplication())?.let { UpdateState.Available(it) } ?: UpdateState.UpToDate
+        } catch (e: Exception) {
+            UpdateState.Error(if (e is java.io.IOException) "Couldn't connect. Check your internet connection." else e.message ?: "Couldn't check for updates.")
+        }
+    }
+
+    fun installUpdate(a: com.afterglow.app.update.Updater.Available) = viewModelScope.launch {
+        val ctx = getApplication<Application>()
+        try {
+            update.value = UpdateState.Downloading(a, 0f)
+            val apk = com.afterglow.app.update.Updater.download(ctx, a) { p -> update.value = UpdateState.Downloading(a, p) }
+            update.value = UpdateState.Available(a)
+            com.afterglow.app.update.Updater.install(ctx, apk)
+        } catch (e: Exception) {
+            update.value = UpdateState.Error(if (e is java.io.IOException) "The download was interrupted. Try again." else e.message ?: "The update failed.")
+        }
+    }
 
     /** The post last shown in the viewer, so a grid can scroll to it when you come back. */
     val lastViewed = MutableStateFlow<Pair<String, String>?>(null)
