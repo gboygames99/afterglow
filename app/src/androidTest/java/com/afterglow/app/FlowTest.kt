@@ -192,6 +192,29 @@ class FlowTest {
         gfxReset(); flingUp(6); gfx("home_scroll"); shot("02_home_scrolled")
         flingDown(8)
 
+        // ---- Rewind: every card renders; the people card opens a chat; chat details show its story.
+        compose.onNode(hasTestTag("rewindCard")).performClick()
+        waitFor("rewind")
+        compose.waitUntil(20_000) { compose.onAllNodes(hasText("Counting…")).fetchSemanticsNodes().isEmpty() }
+        SystemClock.sleep(600); shot("r1_rewind_intro")
+        for (i in 2..6) { device.swipe((w * 0.85).toInt(), h / 2, (w * 0.15).toInt(), h / 2, 12); SystemClock.sleep(700); shot("r${i}_rewind") }
+        device.swipe((w * 0.15).toInt(), h / 2, (w * 0.85).toInt(), h / 2, 12); SystemClock.sleep(300)
+        repeat(4) { device.swipe((w * 0.15).toInt(), h / 2, (w * 0.85).toInt(), h / 2, 12); SystemClock.sleep(300) }
+        device.swipe((w * 0.85).toInt(), h / 2, (w * 0.15).toInt(), h / 2, 12); SystemClock.sleep(700)
+        compose.onAllNodes(hasText("1")).onFirst().performClick(); compose.waitForIdle()
+        waitFor("thread"); SystemClock.sleep(500)
+        compose.onNode(hasContentDescription("Chat details")).performClick(); compose.waitForIdle()
+        SystemClock.sleep(1200); shot("r7_chat_details")
+        device.swipe(w / 2, (h * 0.8).toInt(), w / 2, (h * 0.2).toInt(), 20); SystemClock.sleep(800); shot("r8_chat_story")
+        compose.onAllNodes(hasText("Jump to a date")).onFirst().performClick(); compose.waitForIdle()
+        SystemClock.sleep(800); shot("r9_date_picker")
+        device.pressBack(); SystemClock.sleep(400)
+        device.pressBack(); SystemClock.sleep(400)
+        device.pressBack(); SystemClock.sleep(400)
+        repeat(2) { if (compose.onAllNodes(hasTestTag("home")).fetchSemanticsNodes().isEmpty()) { device.pressBack(); SystemClock.sleep(400) } }
+        waitFor("home")
+        note("rewind_ok=true")
+
         // ---- Move saves to a new account: open → leave → come back → confirm, several times; nothing may repeat.
         com.afterglow.app.ui.TransferHooks.opener = { true }
         compose.onNode(hasTestTag("transferCard")).performClick()

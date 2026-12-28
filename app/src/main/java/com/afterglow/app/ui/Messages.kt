@@ -251,7 +251,14 @@ fun ThreadScreen(vm: AppViewModel, lib: Library, r: Route.Thread) {
     }
     androidx.activity.compose.BackHandler(enabled = info) { info = false }
     androidx.activity.compose.BackHandler(enabled = searching && !info) { searching = false; q = ""; focus = null }
-    if (info) ChatInfo(vm, lib, t, photos, onJumpStart = { info = false; scope.launch { state.scrollToItem(msgs.size) } }) { info = false }
+    var pickDate by remember { mutableStateOf(false) }
+    if (info) ChatInfo(vm, lib, t, photos, onJumpStart = { info = false; scope.launch { state.scrollToItem(msgs.size) } }, onPickDate = { info = false; pickDate = true }) { info = false }
+    if (pickDate) ChatDatePicker(t, onPick = { d ->
+        pickDate = false
+        val i = com.afterglow.core.Rewind.indexOnOrAfter(t, d)
+        focus = i
+        scope.launch { state.scrollToItem(itemOf(i), -300) }
+    }) { pickDate = false }
 }
 
 private fun closeInTime(a: Message, b: Message, window: Long = 3 * 60 * 1000L): Boolean {
@@ -372,7 +379,7 @@ private fun Missing(shape: Shape) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChatInfo(vm: AppViewModel, lib: Library, t: ChatThread, photos: List<String>, onJumpStart: () -> Unit, onDismiss: () -> Unit) {
+private fun ChatInfo(vm: AppViewModel, lib: Library, t: ChatThread, photos: List<String>, onJumpStart: () -> Unit, onPickDate: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Ag.bgSolid) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 20.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -384,6 +391,8 @@ private fun ChatInfo(vm: AppViewModel, lib: Library, t: ChatThread, photos: List
                 Spacer(Modifier.height(14.dp))
                 PillButton("Jump to first message", onClick = onJumpStart)
             }
+            Spacer(Modifier.height(16.dp))
+            ChatStoryPanel(lib, t, onPickDate)
             if (t.participants.size > 2) {
                 SectionHeader("People · ${t.participants.size}")
                 t.participants.forEach { PersonRow(it, if (it == lib.me) "You" else null) {} }
